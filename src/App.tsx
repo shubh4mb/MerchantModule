@@ -10,6 +10,7 @@ import { NotificationProvider } from "./context/NotificationContext";
 import { ConfirmDialogProvider } from "./context/ConfirmDialogContext";
 import AppLayout from "./components/layout/AppLayout";
 import { InstallPwaBanner } from "./components/pwa/InstallPwaPrompt";
+import { PwaUpdateHandler } from "./components/pwa/PwaUpdateHandler";
 
 // Lazy load pages to optimize initial bundle size and page loading speed
 const Login = lazy(() => import("./pages/auth/Login"));
@@ -143,6 +144,7 @@ const AppRoot: React.FC = () => {
               </Routes>
             </Suspense>
             <InstallPwaBanner />
+            <PwaUpdateHandler />
           </ConfirmDialogProvider>
         </NotificationProvider>
       </Router>
