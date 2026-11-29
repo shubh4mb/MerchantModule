@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useIsWarehouse } from "../../context/AuthContext";
+import { isNavActive } from "../../utils/nav";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -43,17 +44,20 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
   const navItems = isWarehouse
     ? [
         { path: "warehouse-dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { path: "inventory", label: "Inventory", icon: Package },
         { path: "orders", label: "Orders", icon: ShoppingBag },
+        { path: "inventory", label: "Inventory", icon: Package },
         { path: "policies", label: "Policies & Terms", icon: FileText },
       ]
     : [
+        // The first four mirror the mobile app's tab order (Dashboard, Orders,
+        // Products, Revenue) and the mobile bottom bar below, so the order is the
+        // same on every surface. Everything after is secondary, grouped by task.
         { path: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { path: "inventory", label: "Inventory", icon: Package },
-        { path: "warehouse-stock", label: "Warehouse Stock", icon: Warehouse },
         { path: "orders", label: "Orders", icon: ShoppingBag },
-        { path: "courier-orders", label: "Courier", icon: Truck },
+        { path: "inventory", label: "Inventory", icon: Package },
         { path: "revenue", label: "Revenue", icon: Banknote },
+        { path: "courier-orders", label: "Courier", icon: Truck },
+        { path: "warehouse-stock", label: "Warehouse Stock", icon: Warehouse },
         { path: "offers", label: "Offers", icon: Tag },
         { path: "zip-covers", label: "Zip Covers", icon: Briefcase },
         { path: "policies", label: "Policies & Terms", icon: FileText },
@@ -76,7 +80,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname.includes(item.path);
+            const isActive = isNavActive(location.pathname, item.path);
 
             return (
               <li key={item.path}>
@@ -211,14 +215,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
 
   const MobileTabBar = () => {
     const primaryPaths = isWarehouse
-      ? ["warehouse-dashboard", "inventory", "orders"]
+      ? ["warehouse-dashboard", "orders", "inventory"]
       : ["dashboard", "orders", "inventory", "revenue"];
 
     const primaryItems = primaryPaths
       .map((path) => navItems.find((item) => item.path === path))
       .filter(Boolean) as typeof navItems;
 
-    const isMoreActive = !primaryPaths.some((p) => location.pathname.includes(p)) || isOpen;
+    const isMoreActive = !primaryPaths.some((p) => isNavActive(location.pathname, p)) || isOpen;
 
     return (
       <div
@@ -234,7 +238,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
         <div className="flex justify-around items-center h-full" style={{ padding: "0 var(--space-2)" }}>
           {primaryItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname.includes(item.path);
+            const isActive = isNavActive(location.pathname, item.path);
 
             return (
               <Link
@@ -361,7 +365,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = location.pathname.includes(item.path);
+              const isActive = isNavActive(location.pathname, item.path);
 
               return (
                 <li key={item.path}>

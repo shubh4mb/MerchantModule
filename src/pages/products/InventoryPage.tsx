@@ -50,7 +50,9 @@ export default function InventoryPage() {
     setStats(newStats);
     try {
       sessionStorage.setItem("inventory_summary_stats", JSON.stringify(newStats));
-    } catch {}
+    } catch {
+      // sessionStorage can be unavailable (private mode, quota). The stats are only a cache.
+    }
   };
 
   const merchantId = merchant?.id || (merchant as any)?._id || localStorage.getItem("merchant_id") || "";
@@ -106,7 +108,7 @@ export default function InventoryPage() {
           )}
           <Link
             to="/merchant/add-product"
-            className="inline-flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold bg-black text-white active:scale-95 transition-transform"
+            className="inline-flex items-center gap-1 px-2 h-7 rounded-md text-[11px] font-semibold bg-black text-white! active:scale-95 transition-transform"
             style={{ textDecoration: "none" }}
           >
             <Package size={11} />
