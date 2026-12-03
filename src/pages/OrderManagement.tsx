@@ -10,6 +10,7 @@ import {
   ChevronUp,
   QrCode,
   Upload,
+  Camera,
   Trash2,
   Loader2,
   X
@@ -1067,7 +1068,6 @@ const OrderManagement: React.FC = () => {
                   <li>Free from tears or damage</li>
                 </ul>
               </li>
-              <li>Fill the <strong>order id</strong> on the zip cover using a marker (on the space provided on it).</li>
             </ol>
             <div style={{ textAlign: "right" }}>
               <button className="btn btn-primary" onClick={() => setShowGuidelines(false)}>Understood</button>
@@ -1396,6 +1396,22 @@ const OrderManagement: React.FC = () => {
                         </div>
                       ) : (
                         <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                          {/* Take Photo (Camera) */}
+                          <label className="btn btn-secondary btn-sm flex-1 min-w-[110px] justify-center cursor-pointer py-2">
+                            <Camera size={14} /> Take Photo
+                            <input 
+                              type="file" 
+                              accept="image/*" 
+                              capture="environment"
+                              style={{ display: "none" }}
+                              onChange={(e) => {
+                                if (e.target.files && e.target.files[0]) {
+                                  handlePcUpload(item._id, e.target.files[0]);
+                                }
+                              }}
+                            />
+                          </label>
+
                           {/* Photo Upload */}
                           <label className="btn btn-secondary btn-sm flex-1 min-w-[120px] justify-center cursor-pointer py-2">
                             <Upload size={14} /> Upload Photo

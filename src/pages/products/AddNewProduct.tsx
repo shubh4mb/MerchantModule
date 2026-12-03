@@ -734,7 +734,7 @@ const AddNewProduct = () => {
 
   const handleCropComplete = async (croppedBlob: Blob) => {
     if (!croppedBlob) return;
-    const public_id = `tmp_${Date.now()}`;
+    const public_id = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const url = URL.createObjectURL(croppedBlob);
     const croppedFile = new File([croppedBlob], `cropped_${Date.now()}.jpg`, { type: "image/jpeg" });
     setImages(prev => [...prev, { public_id, url, blob: croppedFile }]);
@@ -1287,18 +1287,17 @@ const AddNewProduct = () => {
           </div>
         )}
 
-        {/* ✨ GEMINI AI AUTO-FILL HERO COMPONENT */}
-        <div className="ai-autofill-hero">
-          <div className="ai-autofill-header">
-            <div>
+        {/* ✨ AI AUTO-FILL */}
+        <div className="ai-autofill-hero" style={{ padding: "12px 16px", background: "#ffffff", border: "1px solid #e2e8f0" }}>
+          <div className="ai-autofill-header" style={{ marginBottom: "8px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <div className="ai-autofill-title">
-                <Sparkles size={22} />
-                <span>AI Smart Auto-Fill</span>
-                <span className="ai-badge">Flash AI ⚡</span>
+                <Sparkles size={16} />
+                <span>AI Auto-Fill</span>
               </div>
-              <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--color-text-secondary)" }}>
-                Drop or upload a dress photo. AI automatically identifies the dress type, product title, category, gender, color, description & tags!
-              </p>
+              <span style={{ fontSize: "12px", color: "#64748b" }}>
+                Upload a product photo to auto-fill title, category, color & description
+              </span>
             </div>
             {aiAutoFilled && (
               <button
@@ -1318,14 +1317,16 @@ const AddNewProduct = () => {
           {analyzingAi ? (
             <div className="ai-scanning-overlay">
               <div className="ai-pulse-orb">
-                <Sparkles size={26} />
+                <Sparkles size={16} />
               </div>
-              <div style={{ fontWeight: 700, fontSize: "15px", color: "#4338ca" }}>
-                {aiAnalysisStep || "Analyzing photo with AI..."}
+              <div>
+                <div style={{ fontWeight: 600, fontSize: "13px", color: "#0f172a" }}>
+                  {aiAnalysisStep || "Auto-filling from photo..."}
+                </div>
+                <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
+                  Extracting product details...
+                </p>
               </div>
-              <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
-                Extracting fashion silhouette, category hierarchy, fabric details, and colors...
-              </p>
             </div>
           ) : (
             <div>
@@ -1368,18 +1369,16 @@ const AddNewProduct = () => {
                   }
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", color: "#4f46e5", fontWeight: 700, fontSize: "15px" }}>
-                  <Sparkles size={20} />
-                  <span>Choose Product Image File or Drag & Drop</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#334155", fontWeight: 600, fontSize: "13px" }}>
+                  <Upload size={16} />
+                  <span>Drop product photo here or choose source</span>
                 </div>
-                <span style={{ fontSize: "12px", color: "#64748b", textAlign: "center", maxWidth: "520px" }}>
-                  Supports JPG, PNG, WEBP, HEIC • AI reads photo and automatically fills Title, Category, Color & Description
-                </span>
 
                 {/* Direct quick-access source option buttons for mobile & desktop */}
                 <div
                   className="ai-source-buttons-container"
                   onClick={(e) => e.stopPropagation()}
+                  style={{ margin: 0 }}
                 >
                   <button
                     type="button"
@@ -1387,7 +1386,7 @@ const AddNewProduct = () => {
                     className="ai-source-btn ai-source-camera"
                     title="Take photo with camera"
                   >
-                    <Camera size={16} />
+                    <Camera size={14} />
                     <span>Take Photo</span>
                   </button>
 
@@ -1397,7 +1396,7 @@ const AddNewProduct = () => {
                     className="ai-source-btn ai-source-gallery"
                     title="Choose from photo gallery"
                   >
-                    <ImageIcon size={16} />
+                    <ImageIcon size={14} />
                     <span>From Gallery</span>
                   </button>
 
@@ -1407,33 +1406,10 @@ const AddNewProduct = () => {
                     className="ai-source-btn ai-source-files"
                     title="Browse device files"
                   >
-                    <Folder size={16} />
+                    <Folder size={14} />
                     <span>Browse Files</span>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowAiSourceModal(true);
-                  }}
-                  className="primary-btn"
-                  style={{
-                    padding: "7px 20px",
-                    fontSize: "12px",
-                    marginTop: "4px",
-                    background: "linear-gradient(135deg, #6366f1, #7c3aed)",
-                    borderRadius: "6px",
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px"
-                  }}
-                >
-                  <Upload size={14} />
-                  <span>Browse File</span>
-                </button>
               </div>
 
               {/* Source Selection Modal / Mobile Bottom Sheet */}
@@ -1559,7 +1535,7 @@ const AddNewProduct = () => {
                 </label>
                 <div className="product-images-grid">
                   {images.map((img, imgIdx) => (
-                    <div key={imgIdx} className="product-image-card">
+                    <div key={img.public_id || img.url || imgIdx} className="product-image-card">
                       <img src={img.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       {imgIdx === 0 ? (
                         <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(16, 185, 129, 0.9)", color: "white", fontSize: "10px", fontWeight: 700, textAlign: "center", padding: "2px 0", letterSpacing: "0.5px" }}>MAIN COVER</div>

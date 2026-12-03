@@ -481,13 +481,19 @@ export default function EditProductPage() {
         try {
             const croppedFile = new File([croppedBlob], `image_${Date.now()}.jpg`, { type: "image/jpeg" });
             const res = await uploadImage(croppedFile, id, 0);
-            if (res.images) {
-                setImages(res.images);
-            } else {
-                // Fetch fresh images fallback
-                const data: Product = await getBaseProductById(id);
-                setImages(data.images || []);
-            }
+            const serverImages: Image[] = res.images || (await getBaseProductById(id)).images || [];
+            setImages(prev => {
+                if (prev.length === 0) return serverImages;
+                const existingKeys = new Set(prev.map(img => img._id || img.public_id || img.url).filter(Boolean));
+                const newlyAdded = serverImages.filter(img => {
+                    const key = img._id || img.public_id || img.url;
+                    return key && !existingKeys.has(key);
+                });
+                if (newlyAdded.length === 0 && serverImages.length > prev.length) {
+                    return [...prev, ...serverImages.slice(prev.length)];
+                }
+                return [...prev, ...newlyAdded];
+            });
         } catch (err) {
             console.error(err);
             alert("Image upload failed.");
@@ -1078,7 +1084,7 @@ export default function EditProductPage() {
                     <div className="products-form">
                         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
                             {images.map((img, index) => (
-                                <div key={img._id || index} className="image-preview-card" style={{ position: "relative", width: "100%", paddingBottom: "100%", borderRadius: "var(--radius-md)", border: "1.5px solid var(--color-border)", overflow: "hidden", background: "var(--color-bg)" }}>
+                                <div key={img._id || img.public_id || img.url || index} className="image-preview-card" style={{ position: "relative", width: "100%", paddingBottom: "100%", borderRadius: "var(--radius-md)", border: "1.5px solid var(--color-border)", overflow: "hidden", background: "var(--color-bg)" }}>
                                     <img src={img.url} alt={`Preview ${index}`} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover" }} />
                                     
                                     {/* Cover Badge */}

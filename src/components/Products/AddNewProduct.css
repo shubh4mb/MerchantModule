@@ -419,35 +419,28 @@ select:focus {
 }
 
 .ai-autofill-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+  display: none;
 }
 
 .ai-autofill-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-3);
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .ai-autofill-title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  color: #4338ca;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
 }
 
 .ai-autofill-title svg {
-  color: #7c3aed;
-  animation: ai-pulse 2s infinite ease-in-out;
+  color: #475569;
 }
 
 .ai-badge {
@@ -458,51 +451,51 @@ select:focus {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 12px;
-  background: rgba(139, 92, 246, 0.12);
-  color: #7c3aed;
-  border: 1px solid rgba(139, 92, 246, 0.25);
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
 }
 
 .ai-autofill-dropzone {
-  border: 2px dashed rgba(139, 92, 246, 0.4);
+  border: 1px dashed #cbd5e1;
   border-radius: var(--radius-md);
-  padding: var(--space-5);
+  padding: 12px 16px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.7);
+  background: #f8fafc;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .ai-autofill-dropzone:hover {
-  border-color: #7c3aed;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+  border-color: #94a3b8;
+  background: #f1f5f9;
 }
 
 .ai-scanning-overlay {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
+  padding: 12px 16px;
   gap: 12px;
-  text-align: center;
+  text-align: left;
 }
 
 .ai-pulse-orb {
-  width: 52px;
-  height: 52px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #a855f7);
+  background: #0f172a;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  box-shadow: 0 0 24px rgba(168, 85, 247, 0.6);
   animation: ai-pulse 1.5s infinite ease-in-out;
 }
 

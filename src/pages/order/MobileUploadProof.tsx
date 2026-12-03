@@ -34,7 +34,8 @@ export default function MobileUploadProof() {
   const itemId = queryParams.get('itemId') || '';
 
   // Get base URL for axios dynamically
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  const API_URL = backendUrl ? `${backendUrl}/api` : 'http://localhost:5000/api';
 
   const fetchOrderInfo = async () => {
     if (!orderId || !itemId) {
