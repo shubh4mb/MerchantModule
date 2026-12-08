@@ -113,6 +113,18 @@ same order**.
 
 Three failed fix attempts on one problem → stop, revert, record it in `docs/KNOWN-ISSUES.md`, tell the human.
 
+## Agent skills
+
+Before starting a task below, open that skill’s `SKILL.md` in `.agents/skills/<name>/` (Claude Code also lists it
+automatically). Repo rules win over a skill.
+
+| When you are doing this | Read this skill first |
+|---|---|
+| Writing or reviewing React pages, re-renders, data fetching (ignore its Next.js/server advice) | `react-best-practices` |
+| Designing or refactoring a component’s props and structure | `composition-patterns` |
+
+What is installed, what was rejected and why: `../FF_api_web/docs/ecosystem/AGENT-SKILLS.md`.
+
 ## Git
 
 Commit explicit paths, never `git add -A`. `type(scope): description`. Branch `main` is latest.
