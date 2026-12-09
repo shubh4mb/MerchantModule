@@ -2,9 +2,10 @@
 
 The FlashFits **merchant web dashboard**. Vite + React 19 + TypeScript.
 
-> **This is the primary merchant surface.** `MerchantApp` (Expo) is a feature *subset* of this app and is a
-> candidate for retirement. **Build merchant features here**, not there. Read
-> `../FF_api_web/docs/reports/merchant-consolidation.md` before adding anything to either.
+> **This is the only merchant app.** `MerchantApp` (Expo) was **retired on 2026-12-09**; merchants use this
+> codebase as an **installable PWA** (`vite-plugin-pwa`, manifest and icons in `public/`). Build every merchant
+> feature here. Do not touch `MerchantApp`. `../FF_api_web/docs/reports/merchant-consolidation.md` is the
+> background; its Capacitor part is superseded (PWA only) unless the user says otherwise.
 
 **Read before changing anything:**
 
@@ -77,9 +78,7 @@ page — use `utils/axiosInstance.ts` through an `api/` module.
 
 ## Known debt
 
-1. **Not a PWA.** No manifest, no service worker, no icons — `public/` contains only `vite.svg`, and
-   `index.html` references `/src/assets/favicon1.webp` (a dev-server path that will not resolve the same way
-   in a build). This is the first thing to fix for the consolidation path.
+1. **PWA is now the delivery channel, so it has to be right.** `vite-plugin-pwa` and icons exist (the build emits `sw.js`), but verify: installability on Android Chrome and iOS Safari, the offline/update behaviour, and that `index.html` does not reference a dev-server asset path (`/src/assets/favicon1.webp`). The loud order alert on a PWA is the main risk: browser autoplay and background-tab throttling can silence it, and web push needs the installed PWA on iOS.
 2. **`StockQuickUpdate` is built but unrouted** — `src/App.tsx` line 118 is commented out, so merchants on
    web cannot use the quick stock screen that `MerchantApp` ships as a primary feature. A real parity gap.
 3. **The order alert sound loads from a remote CDN** (`assets.mixkit.co`) in
@@ -92,7 +91,7 @@ page — use `utils/axiosInstance.ts` through an `api/` module.
 7. **`.env` is committed to this repo.** Check it for secrets and remove it from history if it holds any;
    the pre-commit hook now blocks future ones.
 
-## If the Capacitor migration is approved
+## Capacitor (superseded: PWA only)
 
 `../FF_api_web/docs/reports/merchant-consolidation.md` has the full plan. In short: this repo gains a PWA
 manifest and service worker, then Capacitor with `appId: 'com.shubhamexpo7.FlashFitsMerchantApp'` (the
