@@ -1,3 +1,4 @@
+import SegmentedControl from "../components/ui/SegmentedControl";
 import React, { useState, useEffect } from 'react';
 import { getCourierOrders, updateCourierOrderStatus } from '../api/courierOrder';
 import { RefreshCw } from 'lucide-react';
@@ -114,21 +115,18 @@ const CourierOrders: React.FC = () => {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap" style={{ gap: "var(--space-2)", marginBottom: "var(--space-6)" }}>
-        {['all', ...STATUS_FLOW, 'cancelled'].map(status => (
-          <button
-            key={status}
-            onClick={() => setFilter(status)}
-            className={`filter-pill ${filter === status ? 'active' : ''}`}
-          >
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-            {status !== 'all' && (
-              <span style={{ fontSize: "var(--text-xs)", opacity: 0.6, marginLeft: "4px" }}>
-                ({orders.filter(o => o.orderStatus === status).length})
-              </span>
-            )}
-          </button>
-        ))}
+      <div style={{ marginBottom: "var(--space-4)" }}>
+        <SegmentedControl
+          scrollable
+          ariaLabel="Filter by status"
+          value={filter}
+          onChange={setFilter}
+          options={['all', ...STATUS_FLOW, 'cancelled'].map((status) => ({
+            value: status,
+            label: status.charAt(0).toUpperCase() + status.slice(1),
+            count: status === 'all' ? undefined : orders.filter((o) => o.orderStatus === status).length,
+          }))}
+        />
       </div>
 
       {/* Orders List */}

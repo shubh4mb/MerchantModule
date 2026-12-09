@@ -32,7 +32,7 @@ const PoliciesPage: React.FC<PoliciesPageProps> = ({ isPublic = false }) => {
     <div
       style={{
         minHeight: "100%",
-        padding: isPublic ? "var(--space-8) var(--space-4)" : "var(--space-6)",
+        padding: isPublic ? "var(--space-8) var(--space-4)" : "var(--space-4)",
         maxWidth: "1140px",
         margin: "0 auto",
       }}
@@ -56,8 +56,8 @@ const PoliciesPage: React.FC<PoliciesPageProps> = ({ isPublic = false }) => {
           background: "var(--color-surface)",
           border: "1px solid var(--color-border)",
           borderRadius: "var(--radius-xl)",
-          padding: "var(--space-6) var(--space-8)",
-          marginBottom: "var(--space-6)",
+          padding: "clamp(16px, 4vw, 32px)",
+          marginBottom: "var(--space-4)",
           boxShadow: "var(--shadow-sm)",
           display: "flex",
           flexWrap: "wrap",
@@ -84,7 +84,7 @@ const PoliciesPage: React.FC<PoliciesPageProps> = ({ isPublic = false }) => {
             <div>
               <h1
                 style={{
-                  fontSize: "var(--text-2xl)",
+                  fontSize: "clamp(18px, 5vw, 24px)",
                   fontWeight: 700,
                   color: "var(--color-text)",
                   margin: 0,
@@ -107,11 +107,12 @@ const PoliciesPage: React.FC<PoliciesPageProps> = ({ isPublic = false }) => {
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)" }}>
           <span
             style={{
               fontSize: "var(--text-xs)",
               padding: "4px 10px",
+              whiteSpace: "nowrap",
               borderRadius: "var(--radius-full)",
               background: "var(--color-info-subtle)",
               color: "var(--color-info)",
@@ -257,7 +258,7 @@ const PoliciesPage: React.FC<PoliciesPageProps> = ({ isPublic = false }) => {
           background: "var(--color-surface)",
           border: "1px solid var(--color-border)",
           borderRadius: "var(--radius-xl)",
-          padding: "var(--space-8)",
+          padding: "clamp(16px, 4vw, 32px)",
           boxShadow: "var(--shadow-sm)",
           lineHeight: 1.7,
         }}

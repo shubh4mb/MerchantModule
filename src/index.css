@@ -55,9 +55,9 @@
   --text-base: 0.875rem; /* 14px */
   --text-md: 1rem;       /* 16px */
   --text-lg: 1.125rem;   /* 18px */
-  --text-xl: 1.25rem;    /* 20px */
-  --text-2xl: 1.5rem;    /* 24px */
-  --text-3xl: 1.875rem;  /* 30px */
+  --text-xl: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);   /* 17→20px */
+  --text-2xl: clamp(1.25rem, 1.05rem + 0.9vw, 1.5rem);     /* 20→24px */
+  --text-3xl: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);   /* 22→30px */
 
   --leading-tight: 1.25;
   --leading-normal: 1.5;
@@ -376,7 +376,7 @@ a {
 }
 
 /* ── Form Inputs ───────────────────────────────────────────── */
-.input {
+.input, .form-input {
   display: block;
   width: 100%;
   padding: 10px 14px;
@@ -390,16 +390,16 @@ a {
   outline: none;
 }
 
-.input::placeholder {
+.input::placeholder, .form-input::placeholder {
   color: var(--color-text-tertiary);
 }
 
-.input:focus {
+.input:focus, .form-input:focus {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04);
 }
 
-.input-label {
+.input-label, .form-label {
   display: block;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -798,7 +798,115 @@ fieldset:disabled .toggle {
   /* Tables inside table-wrapper on mobile */
   .table-wrapper {
     -webkit-overflow-scrolling: touch;
-    margin-left: -4px;
-    margin-right: -4px;
   }
 }
+
+/* ── Bottom sheet (filters etc.) ───────────────────────────────────────────
+   Overlay sits above the navbar (1100) and tab bar (1000) but the panel is
+   capped just under the 56px navbar, so its header/close button never hides.
+   Enter: decelerate (ease-out, 280ms). Exit: accelerate (ease-in, 180ms) —
+   leaving should be quicker than arriving. Both reverse the same direction. */
+:root { --topbar-h: 56px; }
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  background: rgb(0 0 0 / 0.6);
+  animation: sheet-fade-in 220ms ease-out both;
+}
+.sheet-panel {
+  width: 100%; display: flex; flex-direction: column; overflow: hidden;
+  max-height: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sheet-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sheet-overlay[data-closing="true"] { animation: sheet-fade-out 180ms ease-in both; }
+.sheet-overlay[data-closing="true"] .sheet-panel { animation: sheet-slide-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+@media (min-width: 640px) {
+  .sheet-overlay { align-items: center; padding: 1rem; }
+  .sheet-panel { max-width: 32rem; max-height: calc(100dvh - 2rem); padding-bottom: 0; }
+}
+@keyframes sheet-fade-in { from { opacity: 0 } }
+@keyframes sheet-fade-out { to { opacity: 0 } }
+@keyframes sheet-slide-in { from { transform: translateY(100%) } }
+@keyframes sheet-slide-out { to { transform: translateY(100%) } }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-overlay, .sheet-panel,
+  .sheet-overlay[data-closing="true"], .sheet-overlay[data-closing="true"] .sheet-panel {
+    animation-duration: 1ms;
+  }
+}
+
+/* Horizontal scroller whose chips keep their focus rings and hint at overflow */
+.scroll-rail { position: relative; max-width: 100%; min-width: 0; }
+.scroll-rail__track {
+  display: flex; align-items: center; gap: 0.375rem; overflow-x: auto;
+  padding: 4px;            /* room for focus rings / shadows */
+  margin: -4px;
+}
+.scroll-rail[data-start="false"]::before, .scroll-rail[data-end="false"]::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 20px; z-index: 1; pointer-events: none;
+}
+.scroll-rail[data-start="false"]::before { left: -4px; background: linear-gradient(to right, var(--color-surface), transparent); }
+.scroll-rail[data-end="false"]::after { right: -4px; background: linear-gradient(to left, var(--color-surface), transparent); }
+
+
+/* ── Responsive type + control rhythm (one scale, one set of heights) ────────
+   Headings already fluid via the clamp() tokens above. Body text steps up on desktop;
+   compact toolbars (inventory) keep their own control heights; .btn already gets 44px on phones. */
+@media (min-width: 1024px) {
+  :root { --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-base: 0.9375rem; }
+}
+@media (max-width: 768px) { .page-header { margin-bottom: var(--space-4); } }
+/* One page-title size everywhere (pages set their own inline/utility sizes; !important is the UI-X2 workaround) */
+main h1 { font-size: var(--text-2xl) !important; line-height: var(--leading-tight); }
+.form-group { margin-bottom: var(--space-4); }
+
+/* ── Shared filter controls (components/ui) ─────────────────────────────── */
+.seg { display: flex; gap: 6px; }
+.seg[data-variant="tabs"] { padding: 3px; gap: 2px; background: var(--color-surface-alt); border-radius: var(--radius-md); }
+.seg[data-variant="tabs"] .seg__btn { flex: 1; }
+.seg__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0;
+  min-height: 36px; padding: 0 14px; border-radius: 999px; white-space: nowrap;
+  font: 600 var(--text-sm)/1 var(--font-family); color: var(--color-text-secondary);
+  background: var(--color-surface); border: 1px solid var(--color-border); cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+.seg__btn[data-variant="tabs"] { border-color: transparent; background: transparent; border-radius: calc(var(--radius-md) - 2px); }
+.seg__btn[data-selected="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-text-inverse); }
+.seg__btn[data-variant="tabs"][data-selected="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-sm); border-color: transparent; }
+.seg__btn:hover:not([data-selected="true"]):not(:disabled) { border-color: var(--color-border-strong); color: var(--color-text); }
+.seg__btn:focus-visible, .picker__btn:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+.seg__btn:disabled, .picker__btn:disabled { opacity: .5; cursor: not-allowed; }
+.seg__count { font-size: var(--text-xs); opacity: .75; }
+@media (max-width: 768px) { .seg__btn { min-height: 44px; } }
+
+.picker { position: relative; }
+.picker__btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px;
+  padding: 0 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  font: 500 var(--text-base)/1.2 var(--font-family); color: var(--color-text); cursor: pointer;
+}
+.picker__btn[aria-expanded="true"] { border-color: var(--color-text); }
+.picker__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker__prefix { color: var(--color-text-secondary); }
+.picker__chev { flex-shrink: 0; color: var(--color-text-secondary); transition: transform 150ms ease-out; }
+.picker__chev[data-open="true"] { transform: rotate(180deg); }
+.picker__list {
+  list-style: none; margin: 0; padding: 4px; overflow-y: auto; outline: none; overscroll-behavior: contain;
+  background: var(--color-surface); flex: 1; min-height: 0;
+}
+.picker > .picker__list {
+  position: absolute; z-index: 60; top: calc(100% + 4px); right: 0; min-width: 100%; width: max-content; max-width: 90vw;
+  max-height: 320px; border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg, 0 10px 30px rgb(0 0 0 / .12));
+  animation: sheet-fade-in 120ms ease-out both;
+}
+.picker__opt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: var(--radius-sm, 6px); cursor: pointer; font-size: var(--text-base); }
+.picker__opt-label { flex: 1; }
+.picker__hint { color: var(--color-text-tertiary); font-size: var(--text-xs); }
+.picker__opt[data-active="true"] { background: var(--color-surface-hover); }
+.picker__opt[aria-selected="true"] { font-weight: 600; }
+.picker__sheet-title { padding: 14px 16px 6px; font-weight: 700; font-size: var(--text-sm); color: var(--color-text-secondary); flex-shrink: 0; }
+@media (max-width: 639px) { .picker__opt { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .picker__list, .picker__chev { animation: none; transition: none; } }

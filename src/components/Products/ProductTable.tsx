@@ -21,6 +21,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { fetchProductsByMerchantId, deleteProduct, updateSingleSizeStock, updateBatchSizesStock } from "../../api/products";
 import { useAuth } from "../../context/AuthContext";
+import ScrollRail from "../utils/ScrollRail";
 import ProductDetailsModal from "./ProductDetailsModal";
 import { getMerchantEnteredSku, isDistinctCustomSizeSku } from "../../utils/skuUtils";
 
@@ -112,7 +113,7 @@ export default function ProductTable({
   const [priceRange, setPriceRange] = useState<"ALL" | "UNDER_500" | "500_1000" | "1000_2000" | "ABOVE_2000">("ALL");
   const [sortBy, setSortBy] = useState<"NEWEST" | "NAME_ASC" | "STOCK_DESC" | "STOCK_ASC" | "PRICE_DESC" | "PRICE_ASC">("NEWEST");
   const [viewMode, setViewMode] = useState<"cards" | "list" | "table">("cards");
-  const [gridCols, setGridCols] = useState<2 | 3 | 4 | 5>(4);
+  const [gridCols, setGridCols] = useState<2 | 3 | 4 | 5>(() => (typeof window !== "undefined" && window.innerWidth < 640 ? 3 : 4));
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -138,6 +139,12 @@ export default function ProductTable({
 
   // Mobile Filter Drawer / Modal State
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isFilterClosing, setIsFilterClosing] = useState(false);
+  // Play the exit animation (180ms, see .sheet-overlay in index.css) before unmounting.
+  const closeFilters = () => {
+    setIsFilterClosing(true);
+    setTimeout(() => { setIsFilterModalOpen(false); setIsFilterClosing(false); }, 180);
+  };
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -893,12 +900,12 @@ export default function ProductTable({
           )}
 
           {/* ── Compact Filter Dropdowns Strip (Single lean row, labels embedded, no wasted height) ── */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <ScrollRail>
             {/* Status Dropdown */}
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 shadow-2xs"
+              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="ALL">Status: All ({products.length})</option>
               <option value="IN_STOCK">Status: In Stock ({statusCounts.inStock})</option>
@@ -915,7 +922,7 @@ export default function ProductTable({
                 setCategoryFilter(e.target.value);
                 setSubCategoryFilter("ALL");
               }}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 shadow-2xs"
+              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="ALL">Category: All ({products.length})</option>
               {categoriesList.map((cat) => (
@@ -930,7 +937,7 @@ export default function ProductTable({
               <select
                 value={subCategoryFilter}
                 onChange={(e) => setSubCategoryFilter(e.target.value)}
-                className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 shadow-2xs"
+                className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
               >
                 <option value="ALL">
                   {categoryFilter === "ALL" ? "Sub: All" : `All ${categoryFilter}`}
@@ -947,7 +954,7 @@ export default function ProductTable({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 shadow-2xs"
+              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="NEWEST">Sort: Newest</option>
               <option value="NAME_ASC">Sort: Name (A-Z)</option>
@@ -956,7 +963,7 @@ export default function ProductTable({
               <option value="PRICE_DESC">Sort: Price (High-Low)</option>
               <option value="PRICE_ASC">Sort: Price (Low-High)</option>
             </select>
-          </div>
+          </ScrollRail>
 
           {/* ── Single-Line View & Density Switcher (Desktop/Tablet) ── */}
           <div className="hidden sm:flex items-center justify-between gap-1.5 pt-1.5 border-t border-[var(--color-border)]/60">
@@ -2008,9 +2015,10 @@ export default function ProductTable({
 
       {/* ── Quick Stock Popover / Modal ── */}
       {quickStockProduct && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-in fade-in duration-150">
+        <div className="sheet-overlay" role="dialog" aria-modal="true" onClick={() => setQuickStockProduct(null)}>
           <div
-            className="card w-full sm:max-w-md p-4 sm:p-5 space-y-3.5 rounded-t-2xl sm:rounded-2xl border border-[var(--color-border)] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
+            className="card sheet-panel sm:!max-w-md p-4 sm:p-5 space-y-3.5 rounded-t-2xl sm:rounded-2xl border border-[var(--color-border)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
             style={{
               background: "var(--color-surface, #ffffff)",
             }}
@@ -2176,12 +2184,17 @@ export default function ProductTable({
 
       {/* ── Mobile Filter Bottom Sheet / Modal ── */}
       {isFilterModalOpen && (
-        <div 
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 p-0 sm:p-4"
-          onClick={() => setIsFilterModalOpen(false)}
+        <div
+          className="sheet-overlay"
+          data-closing={isFilterClosing}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filter and search products"
+          onClick={closeFilters}
+          onKeyDown={(e) => e.key === "Escape" && closeFilters()}
         >
-          <div 
-            className="w-full sm:max-w-lg bg-[var(--color-surface)] rounded-t-2xl sm:rounded-2xl border border-[var(--color-border)] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250"
+          <div
+            className="sheet-panel bg-[var(--color-surface)] rounded-t-2xl sm:rounded-2xl border border-[var(--color-border)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -2207,7 +2220,8 @@ export default function ProductTable({
                 )}
                 <button
                   type="button"
-                  onClick={() => setIsFilterModalOpen(false)}
+                  onClick={closeFilters}
+                  aria-label="Close filters"
                   className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 >
                   <X size={18} />
@@ -2535,7 +2549,7 @@ export default function ProductTable({
               </button>
               <button
                 type="button"
-                onClick={() => setIsFilterModalOpen(false)}
+                onClick={closeFilters}
                 className="btn btn-primary btn-sm flex-2 font-bold text-xs py-2.5 justify-center shadow-md active:scale-98 transition-transform"
               >
                 {processedProducts.length === 0

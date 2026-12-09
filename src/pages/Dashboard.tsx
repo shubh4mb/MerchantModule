@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Package, RotateCcw, CheckCircle, XCircle, DollarSign, Calendar, ListOrdered, ChevronDown, Plus, ShoppingBag, Tag, ArrowRight } from 'lucide-react';
+import { Package, RotateCcw, CheckCircle, XCircle, IndianRupee, Calendar, ListOrdered, Plus, ShoppingBag, Tag, ArrowRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { getMerchantAnalytics, getMerchantCurrentWeek } from '../api/analytics';
+import OptionPicker from '../components/ui/OptionPicker';
 import { getWeekString, getDatesFromWeekString, getPastWeeks } from '../utils/dateUtils';
 
 const Dashboard = () => {
@@ -17,8 +18,7 @@ const Dashboard = () => {
     return getDatesFromWeekString(getWeekString(new Date())).end;
   });
 
-  const handleWeekChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value;
+  const handleWeekChange = (val: string) => {
     if (val) {
       setWeekValue(val);
       const dates = getDatesFromWeekString(val);
@@ -106,29 +106,13 @@ const Dashboard = () => {
           <p>Welcome back! Here's what's happening today.</p>
         </div>
         
-        {/* Week Dropdown UI */}
-        <div className="relative w-full sm:w-auto">
-          <select 
-            value={weekValue} 
+        <div className="w-full sm:w-72">
+          <OptionPicker
+            ariaLabel="Select week"
+            value={weekValue}
             onChange={handleWeekChange}
-            className="input w-full sm:w-auto"
-            style={{ 
-              paddingRight: '36px', 
-              appearance: 'none',
-              background: 'white',
-              fontWeight: 500,
-              cursor: 'pointer'
-            }}
-          >
-            {pastWeeks.map(w => (
-              <option key={w.value} value={w.value}>
-                {w.isCurrent ? 'This Week' : 'Past Week'} ({w.label})
-              </option>
-            ))}
-          </select>
-          <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--color-text-secondary)' }}>
-            <ChevronDown size={16} />
-          </div>
+            options={pastWeeks.map((w) => ({ value: w.value, label: `${w.isCurrent ? 'This Week' : 'Past Week'} (${w.label})` }))}
+          />
         </div>
       </div>
 
@@ -146,7 +130,7 @@ const Dashboard = () => {
           <div className="card-body" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--space-3)" }}>
             <div>
               <p style={{ fontSize: "var(--text-xs)", opacity: 0.8, color: "white" }}>This Week's Earnings</p>
-              <p style={{ fontSize: "1.625rem", fontWeight: 700, lineHeight: 1.2, marginTop: 2 }}>₹{(weeklyEarnings.payout.netPayout || 0).toLocaleString()}</p>
+              <p style={{ fontSize: "1.625rem", fontWeight: 700, lineHeight: 1.2, marginTop: 2, color: "white" }}>₹{(weeklyEarnings.payout.netPayout || 0).toLocaleString()}</p>
               <p style={{ fontSize: "var(--text-xs)", opacity: 0.75, marginTop: 4, color: "white" }}>
                 {(weeklyEarnings.payout.orders?.length || 0)} orders settled · View payouts →
               </p>
@@ -209,7 +193,7 @@ const Dashboard = () => {
 
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4" style={{ marginBottom: "var(--space-4)" }}>
-        <StatCard title="Total Revenue" value={(stats.totalRevenue || 0).toFixed(2)} icon={DollarSign} prefix="₹" />
+        <StatCard title="Total Revenue" value={(stats.totalRevenue || 0).toFixed(2)} icon={IndianRupee} prefix="₹" />
         <StatCard title="Total Orders" value={stats.totalOrders} icon={ListOrdered} />
         <div className="col-span-2 lg:col-span-1">
           <StatCard title="Return Rate" value={(stats.returnRate || 0).toFixed(1)} icon={RotateCcw} suffix="%" />
@@ -219,9 +203,9 @@ const Dashboard = () => {
       {/* Extended Stats */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4" style={{ marginBottom: "var(--space-5)" }}>
         <div className="stat-card">
-          <div className="flex items-center justify-between" style={{ marginBottom: "var(--space-2)" }}>
-            <h4 className="text-xs sm:text-sm font-semibold">Delivered</h4>
-            <CheckCircle size={16} style={{ color: "var(--color-success)" }} />
+          <div className="flex items-center justify-between gap-1" style={{ marginBottom: "var(--space-2)" }}>
+            <h4 className="!text-xs sm:!text-sm font-semibold truncate">Delivered</h4>
+            <CheckCircle size={16} className="shrink-0" style={{ color: "var(--color-success)" }} />
           </div>
           <p className="stat-value">{stats.deliveredOrders}</p>
           <p className="text-[11px] sm:text-xs mt-1 truncate" style={{ color: "var(--color-text-secondary)" }}>
@@ -229,9 +213,9 @@ const Dashboard = () => {
           </p>
         </div>
         <div className="stat-card">
-          <div className="flex items-center justify-between" style={{ marginBottom: "var(--space-2)" }}>
-            <h4 className="text-xs sm:text-sm font-semibold">Pending</h4>
-            <Package size={16} style={{ color: "var(--color-warning)" }} />
+          <div className="flex items-center justify-between gap-1" style={{ marginBottom: "var(--space-2)" }}>
+            <h4 className="!text-xs sm:!text-sm font-semibold truncate">Pending</h4>
+            <Package size={16} className="shrink-0" style={{ color: "var(--color-warning)" }} />
           </div>
           <p className="stat-value">{stats.pendingOrders}</p>
           <p className="text-[11px] sm:text-xs mt-1 truncate" style={{ color: "var(--color-text-secondary)" }}>
@@ -239,9 +223,9 @@ const Dashboard = () => {
           </p>
         </div>
         <div className="stat-card">
-          <div className="flex items-center justify-between" style={{ marginBottom: "var(--space-2)" }}>
-            <h4 className="text-xs sm:text-sm font-semibold">Canceled</h4>
-            <XCircle size={16} style={{ color: "var(--color-text-tertiary)" }} />
+          <div className="flex items-center justify-between gap-1" style={{ marginBottom: "var(--space-2)" }}>
+            <h4 className="!text-xs sm:!text-sm font-semibold truncate">Canceled</h4>
+            <XCircle size={16} className="shrink-0" style={{ color: "var(--color-text-tertiary)" }} />
           </div>
           <p className="stat-value">{stats.cancelledOrders}</p>
           <p className="text-[11px] sm:text-xs mt-1 truncate" style={{ color: "var(--color-text-secondary)" }}>
@@ -276,6 +260,9 @@ const Dashboard = () => {
             <h4 style={{ fontWeight: 600 }}>Status Distribution</h4>
           </div>
           <div className="card-body">
+            {orderStatusData.every((d) => !d.value) ? (
+              <p className="text-center py-10 text-sm" style={{ color: "var(--color-text-tertiary)" }}>No orders in this period</p>
+            ) : (
             <ResponsiveContainer width="100%" height={220}>
               <PieChart accessibilityLayer={false}>
                 <Pie rootTabIndex={-1}
@@ -295,6 +282,7 @@ const Dashboard = () => {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>

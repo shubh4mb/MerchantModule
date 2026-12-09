@@ -1,6 +1,8 @@
+import SegmentedControl from '../components/ui/SegmentedControl';
+import OptionPicker from '../components/ui/OptionPicker';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  DollarSign,
+  IndianRupee,
   Package,
   RotateCcw,
   CheckCircle,
@@ -414,59 +416,25 @@ const Revenue = () => {
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--color-text-secondary)', marginRight: '4px' }}>
-            Quick Select:
-          </span>
-          <button
-            onClick={() => setSelectedWeekVal(pastWeeks[0].value)}
-            className={`btn ${selectedWeekVal === pastWeeks[0].value ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.8125rem', height: '34px' }}
-          >
-            This Week (Live)
-          </button>
-          <button
-            onClick={() => setSelectedWeekVal(pastWeeks[1].value)}
-            className={`btn ${selectedWeekVal === pastWeeks[1].value ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.8125rem', height: '34px' }}
-          >
-            Last Week
-          </button>
-          <button
-            onClick={() => setSelectedWeekVal(pastWeeks[2].value)}
-            className={`btn ${selectedWeekVal === pastWeeks[2].value ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.8125rem', height: '34px' }}
-          >
-            2 Wks Ago
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="Quick week select"
+          scrollable
+          value={selectedWeekVal}
+          onChange={setSelectedWeekVal}
+          options={[
+            { value: pastWeeks[0].value, label: 'This Week (Live)' },
+            { value: pastWeeks[1].value, label: 'Last Week' },
+            { value: pastWeeks[2].value, label: '2 Wks Ago' },
+          ]}
+        />
 
-        {/* Custom Week Dropdown */}
-        <div style={{ position: 'relative', minWidth: '240px' }}>
-          <select
+        <div className="w-full sm:w-72">
+          <OptionPicker
+            ariaLabel="Select week"
             value={selectedWeekVal}
-            onChange={(e) => setSelectedWeekVal(e.target.value)}
-            className="input"
-            style={{
-              paddingRight: '36px',
-              appearance: 'none',
-              background: 'white',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-              cursor: 'pointer',
-              width: '100%',
-              height: '38px',
-            }}
-          >
-            {pastWeeks.map((w, idx) => (
-              <option key={w.value} value={w.value}>
-                {w.isCurrent ? '⚡ This Week (Live Active)' : `Week ${12 - idx} (${w.label})`}
-              </option>
-            ))}
-          </select>
-          <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--color-text-secondary)' }}>
-            <ChevronDown size={16} />
-          </div>
+            onChange={setSelectedWeekVal}
+            options={pastWeeks.map((w, idx) => ({ value: w.value, label: w.isCurrent ? 'This Week (Live)' : `Week ${12 - idx}`, hint: w.label }))}
+          />
         </div>
       </div>
 
@@ -666,10 +634,10 @@ const Revenue = () => {
 
       {/* ── METRICS GRID FOR SELECTED WEEK ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4" style={{ marginBottom: 'var(--space-4)' }}>
-        <StatCard title="Gross Revenue" value={stats.totalRevenue.toFixed(2)} icon={DollarSign} trend="up" trendValue="+12.5%" prefix="₹" />
-        <StatCard title="Total Orders" value={stats.totalOrders} icon={ShoppingCart} trend="up" trendValue="+8.2%" />
-        <StatCard title="Avg Order Value" value={stats.avgOrderValue.toFixed(2)} icon={TrendingUp} trend="up" trendValue="+3.1%" prefix="₹" />
-        <StatCard title="Return Rate" value={stats.returnRate.toFixed(1)} icon={RotateCcw} trend="down" trendValue="-2.3%" suffix="%" />
+        <StatCard title="Gross Revenue" value={stats.totalRevenue.toFixed(2)} icon={IndianRupee} prefix="₹" />
+        <StatCard title="Total Orders" value={stats.totalOrders} icon={ShoppingCart} />
+        <StatCard title="Avg Order Value" value={stats.avgOrderValue.toFixed(2)} icon={TrendingUp} prefix="₹" />
+        <StatCard title="Return Rate" value={stats.returnRate.toFixed(1)} icon={RotateCcw} suffix="%" />
       </div>
 
       {/* ── SECONDARY METRICS ── */}

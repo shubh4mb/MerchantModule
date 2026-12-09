@@ -1,3 +1,4 @@
+import SegmentedControl from "../components/ui/SegmentedControl";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   Clock,
@@ -580,46 +581,39 @@ const OrderManagement: React.FC = () => {
           />
         </div>
 
-        <div className="flex gap-2 mt-3">
-          <button
-            className={`btn flex-1 sm:flex-initial ${activeTab === 'active' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => { setActiveTab('active'); setStatusFilter('all'); }}
-          >
-            Active ({activeCount})
-          </button>
-          <button
-            className={`btn flex-1 sm:flex-initial ${activeTab === 'history' ? 'btn-primary' : 'btn-secondary'}`}
-            onClick={() => { setActiveTab('history'); setStatusFilter('all'); }}
-          >
-            History ({historyCount})
-          </button>
+        <div className="mt-3 sm:max-w-sm">
+          <SegmentedControl
+            variant="tabs"
+            ariaLabel="Order list"
+            value={activeTab}
+            onChange={(t) => { setActiveTab(t); setStatusFilter('all'); }}
+            options={[
+              { value: 'active', label: 'Active', count: activeCount },
+              { value: 'history', label: 'History', count: historyCount },
+            ]}
+          />
         </div>
 
-        {/* Sticky Status Filter Pills */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar py-2.5 mt-1">
-          {(activeTab === 'active'
-            ? [
-                { id: 'all', label: 'All' },
-                { id: 'placed', label: 'New' },
-                { id: 'accepted', label: 'Accepted' },
-                { id: 'packed', label: 'Packed' },
-                { id: 'transit', label: 'In Transit / Try' },
-              ]
-            : [
-                { id: 'all', label: 'All' },
-                { id: 'completed', label: 'Completed' },
-                { id: 'cancelled_rejected', label: 'Cancelled / Rejected' },
-              ]
-          ).map((pill) => (
-            <button
-              key={pill.id}
-              type="button"
-              onClick={() => setStatusFilter(pill.id)}
-              className={`filter-pill shrink-0 ${statusFilter === pill.id ? 'active' : ''}`}
-            >
-              {pill.label}
-            </button>
-          ))}
+        <div className="py-2.5 mt-1">
+          <SegmentedControl
+            scrollable
+            ariaLabel="Filter by status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={activeTab === 'active'
+              ? [
+                  { value: 'all', label: 'All' },
+                  { value: 'placed', label: 'New' },
+                  { value: 'accepted', label: 'Accepted' },
+                  { value: 'packed', label: 'Packed' },
+                  { value: 'transit', label: 'In Transit / Try' },
+                ]
+              : [
+                  { value: 'all', label: 'All' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'cancelled_rejected', label: 'Cancelled / Rejected' },
+                ]}
+          />
         </div>
       </div>
 
