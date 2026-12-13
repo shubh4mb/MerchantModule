@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import OnlineToggle from "../../utils/OnlineToggle";
-import { Menu, X, User } from "lucide-react";
+import { Menu, X, User, RefreshCw } from "lucide-react";
 import FlashFitsLogo from "../../../assets/fevicon.webp";
 import { useAuth } from "../../../context/AuthContext";
 import NotificationDropdown from "./NotificationDropdown";
@@ -81,8 +81,25 @@ const Navbar: React.FC<NavbarProps> = ({ sidebarOpen, onSidebarToggle }) => {
         ) : null}
       </div>
 
-      {/* Right: Install, Notifications & Profile */}
+      {/* Right: Refresh, Install, Notifications & Profile */}
       <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+        <button
+          onClick={() => window.location.reload()}
+          className="flex items-center justify-center"
+          style={{
+            background: "transparent",
+            border: "none",
+            color: "var(--color-sidebar-text)",
+            cursor: "pointer",
+            width: "34px",
+            height: "34px",
+            borderRadius: "var(--radius-md)",
+          }}
+          title="Refresh"
+          aria-label="Refresh page"
+        >
+          <RefreshCw size={16} />
+        </button>
         <InstallPwaButton />
         <NotificationDropdown />
         
