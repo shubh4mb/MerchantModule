@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getMerchantById, updateMerchantBankDetails, updateMerchantKYC, updateMerchantBranding } from "../api/auth";
+import { getMerchantById, updateMerchantBankDetails, updateMerchantKYC, updateMerchantBranding, updateMerchantOperatingHours } from "../api/auth";
 import { Camera, Loader2, FileText, Lock } from "lucide-react";
 import MapSelector from "./auth/MapSelector";
 
@@ -46,6 +46,8 @@ const ProfilePage: React.FC = () => {
       daysOpen: [] as string[],
       autoStatusMode: "manual" as "manual" | "schedule",
       weeklySchedule: {} as Record<string, { isOpen: boolean; open: string; close: string }>,
+      configuredBy: null as "merchant" | "admin" | null,
+      configuredAt: null as string | null,
     },
 
     // Bank Details
@@ -177,6 +179,8 @@ const ProfilePage: React.FC = () => {
             daysOpen: data.operatingHours?.daysOpen || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
             autoStatusMode: (data.operatingHours?.autoStatusMode === "schedule" ? "schedule" : "manual") as "manual" | "schedule",
             weeklySchedule: data.operatingHours?.weeklySchedule || {},
+            configuredBy: data.operatingHours?.configuredBy || null,
+            configuredAt: data.operatingHours?.configuredAt || null,
           },
           bankDetails: {
             accountHolderName: data.bankDetails?.accountHolderName || "",
@@ -282,6 +286,32 @@ const ProfilePage: React.FC = () => {
         },
       },
     }));
+  };
+
+  const [savingHours, setSavingHours] = useState(false);
+
+  const handleSaveHours = async () => {
+    if (!merchantId) return;
+    setSavingHours(true);
+    try {
+      const res = await updateMerchantOperatingHours(merchantId, form.operatingHours);
+      const updatedHours = res?.merchant?.operatingHours;
+      if (updatedHours) {
+        setForm(prev => ({
+          ...prev,
+          operatingHours: {
+            ...prev.operatingHours,
+            configuredBy: updatedHours.configuredBy || "merchant",
+            configuredAt: updatedHours.configuredAt || new Date().toISOString(),
+          },
+        }));
+      }
+      alert("Store timings and status automation saved successfully!");
+    } catch (err: any) {
+      alert("Error updating store timings: " + (err.message || "Unknown error"));
+    } finally {
+      setSavingHours(false);
+    }
   };
 
   const handleSaveBank = async () => {
@@ -458,10 +488,12 @@ const ProfilePage: React.FC = () => {
       </div>
 
       {/* Locked Profile Notification */}
-      <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl mb-6 text-sm font-semibold flex items-center gap-3">
-        <span>ℹ️</span>
-        <span>Your store profile details are verified and locked. If you need to update your shop name, contact info, address, bank details or timings, please contact admin support.</span>
-      </div>
+      {activeTab !== "hours" && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl mb-6 text-sm font-semibold flex items-center gap-3">
+          <span>ℹ️</span>
+          <span>Your store profile details are verified and locked. If you need to update your shop name, contact info, address, or bank details, please contact admin support. Store timings can be updated anytime in the Operating Hours tab.</span>
+        </div>
+      )}
 
       {/* Tabs Navigation */}
       <div className="flex overflow-x-auto gap-4 md:gap-8 border-b border-gray-200 mb-8 whitespace-nowrap scrollbar-none pb-1">
@@ -704,7 +736,14 @@ const ProfilePage: React.FC = () => {
         {activeTab === "hours" && (
           <div className="max-w-2xl mx-auto">
             <div className="card card-body text-black">
-              <h3 className="text-lg font-bold mb-2 text-black">Store Timing & Status Automation</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 className="text-lg font-bold text-black">Store Timing &amp; Status Automation</h3>
+                {form.operatingHours.configuredBy && (
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
+                    Configured by: {form.operatingHours.configuredBy === "admin" ? "Admin" : "Merchant"}
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-gray-500 mb-6">
                 Choose whether your store switches Online/Offline manually or automatically using your IST daily schedule.
               </p>
@@ -841,6 +880,17 @@ const ProfilePage: React.FC = () => {
                       );
                     })}
                  </div>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-gray-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleSaveHours}
+                  disabled={savingHours}
+                  className="btn bg-black text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-gray-800 disabled:opacity-50"
+                >
+                  {savingHours ? "Saving..." : "Save Store Timing"}
+                </button>
               </div>
             </div>
           </div>
