@@ -1517,361 +1517,12 @@ const AddNewProduct = () => {
 
         <form onSubmit={handleSubmit}>
           {/* ============================================================
-              CARD 1: PRODUCT MEDIA, PRICING & INVENTORY (REQUIRED / TOP)
-              ============================================================ */}
-          <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
-            <div className="products-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700, margin: 0 }}>Product Media & Inventory</h2>
-                <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: "2px 0 0" }}>Essential images, pricing, and stock levels.</p>
-              </div>
-            </div>
-
-            <div className="products-form">
-              {/* Product Images (Max 4, first is main) * */}
-              <div style={{ marginBottom: "var(--space-2)" }}>
-                <label style={{ display: "block", marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
-                  Product Images (Max 4, first is main) <span className="required">*</span>
-                </label>
-                <div className="product-images-grid">
-                  {images.map((img, imgIdx) => (
-                    <div key={img.public_id || img.url || imgIdx} className="product-image-card">
-                      <img src={img.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                      {imgIdx === 0 ? (
-                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(16, 185, 129, 0.9)", color: "white", fontSize: "10px", fontWeight: 700, textAlign: "center", padding: "2px 0", letterSpacing: "0.5px" }}>MAIN COVER</div>
-                      ) : (
-                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,0.6)", color: "white", fontSize: "9px", textAlign: "center", padding: "1px 0" }}>#{imgIdx + 1}</div>
-                      )}
-                      
-                      {/* Reorder Buttons */}
-                      <div style={{ position: "absolute", top: "4px", left: "4px", display: "flex", gap: "2px" }}>
-                        {imgIdx > 0 && (
-                          <button
-                            type="button"
-                            title="Move Left"
-                            onClick={() => moveImage(imgIdx, 'left')}
-                            style={{ background: "rgba(15, 23, 42, 0.8)", color: "white", border: "none", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}
-                          >
-                            <ChevronLeft size={13} />
-                          </button>
-                        )}
-                        {imgIdx < images.length - 1 && (
-                          <button
-                            type="button"
-                            title="Move Right"
-                            onClick={() => moveImage(imgIdx, 'right')}
-                            style={{ background: "rgba(15, 23, 42, 0.8)", color: "white", border: "none", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}
-                          >
-                            <ChevronRight size={13} />
-                          </button>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        title="Remove Image"
-                        onClick={() => removeImage(imgIdx)}
-                        style={{ position: "absolute", top: "4px", right: "4px", background: "var(--color-danger, #ef4444)", color: "white", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", border: "none", cursor: "pointer", padding: 0 }}
-                      >
-                        <X size={12} />
-                      </button>
-                    </div>
-                  ))}
-                  {images.length < 4 && (
-                    <>
-                      <input
-                        ref={additionalCameraInputRef}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        style={{ display: "none" }}
-                        onChange={handleImageUpload}
-                      />
-                      <input
-                        ref={additionalGalleryInputRef}
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        style={{ display: "none" }}
-                        onChange={handleImageUpload}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowAdditionalImageModal(true)}
-                        className="product-image-upload-box"
-                      >
-                        <Upload size={22} style={{ color: "var(--color-text-tertiary)" }} />
-                        <span style={{ fontSize: "11px", color: "var(--color-text-tertiary)", marginTop: "4px", fontWeight: 600 }}>+ Add Photo</span>
-                        <span style={{ fontSize: "9px", color: "#94a3b8" }}>Camera / Gallery</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Additional Image Source Selection Modal */}
-              {showAdditionalImageModal && (
-                <div className="ai-modal-overlay" onClick={() => setShowAdditionalImageModal(false)}>
-                  <div className="ai-modal-card" onClick={(e) => e.stopPropagation()}>
-                    <div className="ai-modal-header">
-                      <div>
-                        <h3 className="ai-modal-title">Add Product Photo</h3>
-                        <p className="ai-modal-subtitle">Choose source for additional product photo ({images.length}/4)</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowAdditionalImageModal(false)}
-                        style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: "4px" }}
-                      >
-                        <X size={20} />
-                      </button>
-                    </div>
-
-                    <div className="ai-modal-body">
-                      {/* Option 1: Take Photo */}
-                      <button
-                        type="button"
-                        className="ai-modal-option"
-                        onClick={() => {
-                          setShowAdditionalImageModal(false);
-                          additionalCameraInputRef.current?.click();
-                        }}
-                      >
-                        <div className="ai-modal-option-icon" style={{ background: "#ede9fe", color: "#6d28d9" }}>
-                          <Camera size={22} />
-                        </div>
-                        <div className="ai-modal-option-text">
-                          <div className="ai-modal-option-title">Take Photo with Camera</div>
-                          <div className="ai-modal-option-desc">Snap back view, side angle, or fabric detail live</div>
-                        </div>
-                      </button>
-
-                      {/* Option 2: Choose from Gallery */}
-                      <button
-                        type="button"
-                        className="ai-modal-option"
-                        onClick={() => {
-                          setShowAdditionalImageModal(false);
-                          additionalGalleryInputRef.current?.click();
-                        }}
-                      >
-                        <div className="ai-modal-option-icon" style={{ background: "#e0f2fe", color: "#0284c7" }}>
-                          <ImageIcon size={22} />
-                        </div>
-                        <div className="ai-modal-option-text">
-                          <div className="ai-modal-option-title">Choose from Gallery</div>
-                          <div className="ai-modal-option-desc">Select 1 or more photos from your device library</div>
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Pricing (MRP, Selling Price, Discount) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div className="form-group">
-                  <label>MRP <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Optional)</span></label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    inputMode="decimal"
-                    value={mrp}
-                    onChange={e => handlePriceFieldChange('mrp', e.target.value)}
-                    placeholder="Defaults to Selling Price"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Selling Price <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    inputMode="decimal"
-                    value={price}
-                    onChange={e => handlePriceFieldChange('price', e.target.value)}
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Discount <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Auto-calculated)</span></label>
-                  <div
-                    style={{
-                      height: '42px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      padding: '0 12px',
-                      borderRadius: 'var(--radius-md, 6px)',
-                      border: '1px solid var(--color-border, #e5e7eb)',
-                      backgroundColor: 'var(--color-bg, #f9fafb)',
-                      color: Number(discount) > 0 ? '#16a34a' : 'var(--color-text-secondary, #6b7280)',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      userSelect: 'none',
-                    }}
-                  >
-                    {Number(discount) > 0 ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span
-                          style={{
-                            background: '#dcfce7',
-                            color: '#15803d',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {Math.round(Number(discount))}% OFF
-                        </span>
-                        {Number(mrp) > Number(price) && (
-                          <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>
-                            Save ₹{Math.round((Number(mrp) - Number(price)) * 100) / 100}
-                          </span>
-                        )}
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--color-text-secondary, #9ca3af)', fontSize: '13px', fontWeight: 400 }}>
-                        0% OFF
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sizes & Stock Levels */}
-              <div className="sizes-stock-section">
-                <div className="sizes-section-header">
-                  <div className="sizes-section-title">
-                    <span>Sizes & Stock Levels</span>
-                    <span className="sizes-section-subtitle">(Enter available quantities)</span>
-                  </div>
-                  <button type="button" onClick={() => addSize()} className="secondary-btn" style={{ padding: "6px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    <Plus size={14} /> Add Size
-                  </button>
-                </div>
-
-                {/* Sizing Mode Segmented Control */}
-                <SizeModeSelector mode={sizeMode} onChange={changeSizeMode} />
-
-                {/* Quick Add Size Chips */}
-                <div className="quick-size-section">
-                  <span className="quick-size-label">Quick add:</span>
-                  <div className="quick-size-scroll">
-                    {(sizeMode === 'numeric'
-                      ? ['24', '38', '40', '42']
-                      : ['XS', 'XXL', '3XL', 'FREE']
-                    ).filter(p => !sizes.some(s => s.size.toUpperCase() === p)).map(preset => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => addSize(preset)}
-                        className="quick-size-pill"
-                        title={`Quick add size ${preset}`}
-                      >
-                        + {preset}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Toggle for Custom Size SKU */}
-                <div className="custom-sku-box">
-                  <label className="custom-sku-label">
-                    <input
-                      type="checkbox"
-                      checked={hasCustomSizeSku}
-                      onChange={(e) => setHasCustomSizeSku(e.target.checked)}
-                      className="custom-sku-checkbox"
-                    />
-                    <div>
-                      <div className="custom-sku-title">Different SKU per size</div>
-                      <div className="custom-sku-desc">Enable if each size has a unique barcode / SKU</div>
-                    </div>
-                  </label>
-                </div>
-
-                {/* Column Headers */}
-                <div className={`sizes-table-header ${hasCustomSizeSku ? 'has-sku' : ''}`}>
-                  <span className="sizes-col-title">Size</span>
-                  <span className="sizes-col-title">Stock</span>
-                  {hasCustomSizeSku && (
-                    <span className="sizes-col-title">Size SKU / Barcode</span>
-                  )}
-                  <span></span>
-                </div>
-
-                {sizes.map((sz, szIdx) => (
-                  <div key={szIdx} className={`size-row ${hasCustomSizeSku ? 'has-sku' : ''}`}>
-                    <SizeField mode={sizeMode} value={sz.size} onChange={(v) => updateSize(szIdx, "size", v)} />
-                    <input
-                      type="number"
-                      step="any"
-                      min={0}
-                      inputMode="numeric"
-                      value={sz.stock}
-                      onChange={e => updateSize(szIdx, "stock", e.target.value)}
-                      placeholder="0"
-                      className="size-stock-input"
-                    />
-                    {hasCustomSizeSku && (
-                      <input
-                        type="text"
-                        className="size-sku-field"
-                        value={sz.merchantSizeCode || ""}
-                        onChange={e => updateSize(szIdx, "merchantSizeCode", e.target.value)}
-                        placeholder="Size SKU / Barcode"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeSize(szIdx)}
-                      className="size-delete-btn"
-                      title="Remove size option"
-                      aria-label={`Remove size ${sz.size || szIdx + 1}`}
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                ))}
-
-                {/* Mobile-friendly Add Size Button at the bottom */}
-                <button
-                  type="button"
-                  onClick={() => addSize()}
-                  className="add-size-option-btn"
-                >
-                  <Plus size={16} />
-                  <span>Add Another Size Option</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Action Button below this updated section */}
-            <div className="quick-action-bar">
-              <span style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>
-                Done setting images, price & stock? Create directly or customize details below.
-              </span>
-              <button
-                type="submit"
-                disabled={loading}
-                className="primary-btn"
-                style={{ padding: "10px 22px", display: "flex", gap: "8px", alignItems: "center", fontSize: "14px", fontWeight: 600, borderRadius: "8px" }}
-              >
-                {loading ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} Create Product
-              </button>
-            </div>
-          </div>
-
-          {/* ============================================================
-              CARD 2: PRODUCT DETAILS (AUTO-FILLED BY AI / CATALOG SPECS)
+              CARD 1: PRODUCT DETAILS (BASIC INFO & CATALOG SPECS)
               ============================================================ */}
           <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
             <div className="products-header" style={{ marginBottom: "var(--space-6)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>Product Details</h2>
+                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>1. Product Details</h2>
                 <p style={{ fontSize: "12px", color: "#6b7280" }}>
                   {aiAutoFilled ? "Fields below were auto-filled by AI. Review or customize them as needed." : "Catalog title, category, description, and specifications."}
                 </p>
@@ -2367,6 +2018,341 @@ const AddNewProduct = () => {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* ============================================================
+              CARD 2: PRODUCT MEDIA, PRICING & INVENTORY
+              ============================================================ */}
+          <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
+            <div className="products-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700, margin: 0 }}>2. Product Media & Inventory</h2>
+                <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: "2px 0 0" }}>Essential images, pricing, and stock levels.</p>
+              </div>
+            </div>
+
+            <div className="products-form">
+              {/* Product Images (Max 4, first is main) * */}
+              <div style={{ marginBottom: "var(--space-2)" }}>
+                <label style={{ display: "block", marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
+                  Product Images (Max 4, first is main) <span className="required">*</span>
+                </label>
+                <div className="product-images-grid">
+                  {images.map((img, imgIdx) => (
+                    <div key={img.public_id || img.url || imgIdx} className="product-image-card">
+                      <img src={img.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      {imgIdx === 0 ? (
+                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(16, 185, 129, 0.9)", color: "white", fontSize: "10px", fontWeight: 700, textAlign: "center", padding: "2px 0", letterSpacing: "0.5px" }}>MAIN COVER</div>
+                      ) : (
+                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,0.6)", color: "white", fontSize: "9px", textAlign: "center", padding: "1px 0" }}>#{imgIdx + 1}</div>
+                      )}
+                      
+                      {/* Reorder Buttons */}
+                      <div style={{ position: "absolute", top: "4px", left: "4px", display: "flex", gap: "2px" }}>
+                        {imgIdx > 0 && (
+                          <button
+                            type="button"
+                            title="Move Left"
+                            onClick={() => moveImage(imgIdx, 'left')}
+                            style={{ background: "rgba(15, 23, 42, 0.8)", color: "white", border: "none", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}
+                          >
+                            <ChevronLeft size={13} />
+                          </button>
+                        )}
+                        {imgIdx < images.length - 1 && (
+                          <button
+                            type="button"
+                            title="Move Right"
+                            onClick={() => moveImage(imgIdx, 'right')}
+                            style={{ background: "rgba(15, 23, 42, 0.8)", color: "white", border: "none", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}
+                          >
+                            <ChevronRight size={13} />
+                          </button>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        title="Remove Image"
+                        onClick={() => removeImage(imgIdx)}
+                        style={{ position: "absolute", top: "4px", right: "4px", background: "var(--color-danger, #ef4444)", color: "white", borderRadius: "4px", width: "22px", height: "22px", display: "flex", alignItems: "center", justifyContent: "center", border: "none", cursor: "pointer", padding: 0 }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                  {images.length < 4 && (
+                    <>
+                      <input
+                        ref={additionalCameraInputRef}
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        style={{ display: "none" }}
+                        onChange={handleImageUpload}
+                      />
+                      <input
+                        ref={additionalGalleryInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        style={{ display: "none" }}
+                        onChange={handleImageUpload}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowAdditionalImageModal(true)}
+                        className="product-image-upload-box"
+                      >
+                        <Upload size={22} style={{ color: "var(--color-text-tertiary)" }} />
+                        <span style={{ fontSize: "11px", color: "var(--color-text-tertiary)", marginTop: "4px", fontWeight: 600 }}>+ Add Photo</span>
+                        <span style={{ fontSize: "9px", color: "#94a3b8" }}>Camera / Gallery</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Additional Image Source Selection Modal */}
+              {showAdditionalImageModal && (
+                <div className="ai-modal-overlay" onClick={() => setShowAdditionalImageModal(false)}>
+                  <div className="ai-modal-card" onClick={(e) => e.stopPropagation()}>
+                    <div className="ai-modal-header">
+                      <div>
+                        <h3 className="ai-modal-title">Add Product Photo</h3>
+                        <p className="ai-modal-subtitle">Choose source for additional product photo ({images.length}/4)</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowAdditionalImageModal(false)}
+                        style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", padding: "4px" }}
+                      >
+                        <X size={20} />
+                      </button>
+                    </div>
+
+                    <div className="ai-modal-body">
+                      {/* Option 1: Take Photo */}
+                      <button
+                        type="button"
+                        className="ai-modal-option"
+                        onClick={() => {
+                          setShowAdditionalImageModal(false);
+                          additionalCameraInputRef.current?.click();
+                        }}
+                      >
+                        <div className="ai-modal-option-icon" style={{ background: "#ede9fe", color: "#6d28d9" }}>
+                          <Camera size={22} />
+                        </div>
+                        <div className="ai-modal-option-text">
+                          <div className="ai-modal-option-title">Take Photo with Camera</div>
+                          <div className="ai-modal-option-desc">Snap back view, side angle, or fabric detail live</div>
+                        </div>
+                      </button>
+
+                      {/* Option 2: Choose from Gallery */}
+                      <button
+                        type="button"
+                        className="ai-modal-option"
+                        onClick={() => {
+                          setShowAdditionalImageModal(false);
+                          additionalGalleryInputRef.current?.click();
+                        }}
+                      >
+                        <div className="ai-modal-option-icon" style={{ background: "#e0f2fe", color: "#0284c7" }}>
+                          <ImageIcon size={22} />
+                        </div>
+                        <div className="ai-modal-option-text">
+                          <div className="ai-modal-option-title">Choose from Gallery</div>
+                          <div className="ai-modal-option-desc">Select 1 or more photos from your device library</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Pricing (MRP, Selling Price, Discount) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div className="form-group">
+                  <label>MRP <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Optional)</span></label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    inputMode="decimal"
+                    value={mrp}
+                    onChange={e => handlePriceFieldChange('mrp', e.target.value)}
+                    placeholder="Defaults to Selling Price"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Selling Price <span className="required">*</span></label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    inputMode="decimal"
+                    value={price}
+                    onChange={e => handlePriceFieldChange('price', e.target.value)}
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Discount <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Auto-calculated)</span></label>
+                  <div
+                    style={{
+                      height: '42px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '0 12px',
+                      borderRadius: 'var(--radius-md, 6px)',
+                      border: '1px solid var(--color-border, #e5e7eb)',
+                      backgroundColor: 'var(--color-bg, #f9fafb)',
+                      color: Number(discount) > 0 ? '#16a34a' : 'var(--color-text-secondary, #6b7280)',
+                      fontWeight: 600,
+                      fontSize: '14px',
+                      userSelect: 'none',
+                    }}
+                  >
+                    {Number(discount) > 0 ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            background: '#dcfce7',
+                            color: '#15803d',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {Math.round(Number(discount))}% OFF
+                        </span>
+                        {Number(mrp) > Number(price) && (
+                          <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>
+                            Save ₹{Math.round((Number(mrp) - Number(price)) * 100) / 100}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--color-text-secondary, #9ca3af)', fontSize: '13px', fontWeight: 400 }}>
+                        0% OFF
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sizes & Stock Levels */}
+              <div className="sizes-stock-section">
+                <div className="sizes-section-header">
+                  <div className="sizes-section-title">
+                    <span>Sizes & Stock Levels</span>
+                    <span className="sizes-section-subtitle">(Enter available quantities)</span>
+                  </div>
+                  <button type="button" onClick={() => addSize()} className="secondary-btn" style={{ padding: "6px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <Plus size={14} /> Add Size
+                  </button>
+                </div>
+
+                {/* Sizing Mode Segmented Control */}
+                <SizeModeSelector mode={sizeMode} onChange={changeSizeMode} />
+
+                {/* Quick Add Size Chips */}
+                <div className="quick-size-section">
+                  <span className="quick-size-label">Quick add:</span>
+                  <div className="quick-size-scroll">
+                    {(sizeMode === 'numeric'
+                      ? ['24', '38', '40', '42']
+                      : ['XS', 'XXL', '3XL', 'FREE']
+                    ).filter(p => !sizes.some(s => s.size.toUpperCase() === p)).map(preset => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => addSize(preset)}
+                        className="quick-size-pill"
+                        title={`Quick add size ${preset}`}
+                      >
+                        + {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Toggle for Custom Size SKU */}
+                <div className="custom-sku-box">
+                  <label className="custom-sku-label">
+                    <input
+                      type="checkbox"
+                      checked={hasCustomSizeSku}
+                      onChange={(e) => setHasCustomSizeSku(e.target.checked)}
+                      className="custom-sku-checkbox"
+                    />
+                    <div>
+                      <div className="custom-sku-title">Different SKU per size</div>
+                      <div className="custom-sku-desc">Enable if each size has a unique barcode / SKU</div>
+                    </div>
+                  </label>
+                </div>
+
+                {/* Column Headers */}
+                <div className={`sizes-table-header ${hasCustomSizeSku ? 'has-sku' : ''}`}>
+                  <span className="sizes-col-title">Size</span>
+                  <span className="sizes-col-title">Stock</span>
+                  {hasCustomSizeSku && (
+                    <span className="sizes-col-title">Size SKU / Barcode</span>
+                  )}
+                  <span></span>
+                </div>
+
+                {sizes.map((sz, szIdx) => (
+                  <div key={szIdx} className={`size-row ${hasCustomSizeSku ? 'has-sku' : ''}`}>
+                    <SizeField mode={sizeMode} value={sz.size} onChange={(v) => updateSize(szIdx, "size", v)} />
+                    <input
+                      type="number"
+                      step="any"
+                      min={0}
+                      inputMode="numeric"
+                      value={sz.stock}
+                      onChange={e => updateSize(szIdx, "stock", e.target.value)}
+                      placeholder="0"
+                      className="size-stock-input"
+                    />
+                    {hasCustomSizeSku && (
+                      <input
+                        type="text"
+                        className="size-sku-field"
+                        value={sz.merchantSizeCode || ""}
+                        onChange={e => updateSize(szIdx, "merchantSizeCode", e.target.value)}
+                        placeholder="Size SKU / Barcode"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeSize(szIdx)}
+                      className="size-delete-btn"
+                      title="Remove size option"
+                      aria-label={`Remove size ${sz.size || szIdx + 1}`}
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                ))}
+
+                {/* Mobile-friendly Add Size Button at the bottom */}
+                <button
+                  type="button"
+                  onClick={() => addSize()}
+                  className="add-size-option-btn"
+                >
+                  <Plus size={16} />
+                  <span>Add Another Size Option</span>
+                </button>
+              </div>
+            </div>
+
           </div>
 
           {/* Form Actions bar */}
