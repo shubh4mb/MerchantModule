@@ -21,7 +21,8 @@ const Navbar: React.FC<NavbarProps> = ({ sidebarOpen, onSidebarToggle }) => {
     <header
       className="flex items-center justify-between px-2.5 sm:px-4"
       style={{
-        height: "56px",
+        height: "calc(56px + env(safe-area-inset-top, 0px))",
+        paddingTop: "env(safe-area-inset-top, 0px)",
         background: "var(--color-sidebar)",
         position: "sticky",
         top: 0,

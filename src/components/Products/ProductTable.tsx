@@ -761,7 +761,7 @@ export default function ProductTable({
           {/* Top Row: Compact Search Input + Filters Button + Mobile View Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <div
-              className="flex items-center flex-1 rounded-md sm:rounded-lg border px-2 h-7 sm:h-9"
+              className="flex items-center flex-1 rounded-md sm:rounded-lg border px-2.5 h-9"
               style={{
                 borderColor: "var(--color-border)",
                 background: "var(--color-bg)",
@@ -774,7 +774,7 @@ export default function ProductTable({
                 placeholder="Search SKU or products..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent border-none outline-none text-base sm:text-xs text-[var(--color-text)] placeholder:text-gray-400"
+                className="w-full min-w-0 p-0 bg-transparent border-none outline-none leading-normal text-base sm:text-xs text-[var(--color-text)] placeholder:text-gray-400"
               />
               {searchQuery && (
                 <button
@@ -905,7 +905,7 @@ export default function ProductTable({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
+              className="h-8 py-0 px-2.5 rounded-full text-[11px] leading-normal font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="ALL">Status: All ({products.length})</option>
               <option value="IN_STOCK">Status: In Stock ({statusCounts.inStock})</option>
@@ -922,7 +922,7 @@ export default function ProductTable({
                 setCategoryFilter(e.target.value);
                 setSubCategoryFilter("ALL");
               }}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
+              className="h-8 py-0 px-2.5 rounded-full text-[11px] leading-normal font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="ALL">Category: All ({products.length})</option>
               {categoriesList.map((cat) => (
@@ -937,7 +937,7 @@ export default function ProductTable({
               <select
                 value={subCategoryFilter}
                 onChange={(e) => setSubCategoryFilter(e.target.value)}
-                className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
+                className="h-8 py-0 px-2.5 rounded-full text-[11px] leading-normal font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
               >
                 <option value="ALL">
                   {categoryFilter === "ALL" ? "Sub: All" : `All ${categoryFilter}`}
@@ -954,7 +954,7 @@ export default function ProductTable({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="h-7.5 px-2.5 rounded-full text-[11px] font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
+              className="h-8 py-0 px-2.5 rounded-full text-[11px] leading-normal font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] shrink-0 cursor-pointer outline-none focus:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/40 shadow-2xs"
             >
               <option value="NEWEST">Sort: Newest</option>
               <option value="NAME_ASC">Sort: Name (A-Z)</option>

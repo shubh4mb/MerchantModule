@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import {
   X,
   Check,
@@ -88,6 +88,37 @@ export default function ProductDetailsModal({
   // Fullscreen Image Preview state
   const [previewImageVisible, setPreviewImageVisible] = useState(false);
   const [previewImageIndex, setPreviewImageIndex] = useState(0);
+
+  // Guard iOS/browser swipe-back so swiping back closes the lightbox/modal instead of leaving the page
+  const pushedModalHistoryRef = useRef(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    window.history.pushState({ __ffModal: "product-details" }, "");
+    pushedModalHistoryRef.current = true;
+
+    const handlePopState = () => {
+      pushedModalHistoryRef.current = false;
+      setPreviewImageVisible((isPreviewOpen) => {
+        if (isPreviewOpen) {
+          // Keep product details modal open when closing fullscreen preview via back gesture
+          window.history.pushState({ __ffModal: "product-details" }, "");
+          pushedModalHistoryRef.current = true;
+          return false;
+        }
+        onClose();
+        return false;
+      });
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      if (pushedModalHistoryRef.current && window.history.state?.__ffModal === "product-details") {
+        pushedModalHistoryRef.current = false;
+        window.history.back();
+      }
+    };
+  }, [isOpen, onClose]);
 
   const effectiveId = propProductId || product?.id || product?.styleGroupId || product?._id;
   const currentData = details || product || {};
@@ -428,7 +459,7 @@ export default function ProductDetailsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[2000] flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top,0px)] sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -909,7 +940,7 @@ export default function ProductDetailsModal({
       {/* ── Fullscreen Big-Size Image Viewer Modal (Exact port from MerchantApp) ── */}
       {previewImageVisible && allProductImages.length > 0 && (
         <div
-          className="fixed inset-0 z-[2200] bg-black/95 flex flex-col items-center justify-between p-3 sm:p-6 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[2200] bg-black/95 flex flex-col items-center justify-between pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] sm:p-6 animate-in fade-in duration-200"
           onClick={() => setPreviewImageVisible(false)}
         >
           {/* Header */}

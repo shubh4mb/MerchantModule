@@ -334,6 +334,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
           height: "100%",
           background: "var(--color-sidebar)",
           borderRight: "1px solid rgba(255,255,255,0.06)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
           transform: isOpen ? "translateX(0)" : "translateX(-100%)",
         }}
         onClick={(e) => e.stopPropagation()}
@@ -341,12 +343,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
         {/* Drawer Header */}
         <div
           style={{
-            height: `${NAVBAR_HEIGHT}px`,
+            height: `calc(${NAVBAR_HEIGHT}px + env(safe-area-inset-top, 0px))`,
+            paddingTop: "env(safe-area-inset-top, 0px)",
             borderBottom: "1px solid rgba(255,255,255,0.06)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            padding: "0 var(--space-4)",
+            paddingLeft: "var(--space-4)",
+            paddingRight: "var(--space-4)",
           }}
         >
           <span style={{ color: "white", fontWeight: 700, fontSize: "var(--text-base)" }}>All Sections</span>

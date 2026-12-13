@@ -1201,7 +1201,7 @@ const OrderManagement: React.FC = () => {
 
         return (
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[1200] flex items-end sm:items-center justify-center sm:p-4"
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[1200] flex items-end sm:items-center justify-center pt-[env(safe-area-inset-top,0px)] sm:p-4"
             onClick={() => {
               setShowPackingModal(false);
               setPackingOrderId(null);

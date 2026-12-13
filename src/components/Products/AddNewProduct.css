@@ -81,8 +81,10 @@
   margin-top: 2px;
 }
 
-/* Input */
-input[type="text"], textarea, select {
+/* Input (scoped to .products-page so it never leaks into Inventory/other Tailwind pages) */
+.products-page input[type="text"],
+.products-page textarea,
+.products-page select {
   display: block;
   width: 100%;
   border-radius: var(--radius-md);
@@ -96,9 +98,9 @@ input[type="text"], textarea, select {
   transition: border-color var(--transition-fast);
 }
 
-input[type="text"]:focus,
-textarea:focus,
-select:focus {
+.products-page input[type="text"]:focus,
+.products-page textarea:focus,
+.products-page select:focus {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(0,0,0,0.04);
 }
@@ -1215,10 +1217,10 @@ select:focus {
   }
 
   /* Prevent iOS Safari from zooming on inputs with font-size < 16px */
-  input[type="text"],
-  input[type="number"],
-  textarea,
-  select {
+  .products-page input[type="text"],
+  .products-page input[type="number"],
+  .products-page textarea,
+  .products-page select {
     font-size: 16px !important;
   }
 }

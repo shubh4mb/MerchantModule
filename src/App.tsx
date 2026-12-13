@@ -136,11 +136,11 @@ const AppRoot: React.FC = () => {
                   <Route path="warehouse-products" element={<Navigate to="/merchant/inventory" replace />} />
                   <Route path="warehouse-inventory" element={<Navigate to="/merchant/inventory" replace />} />
 
-                  <Route index element={<Navigate to="dashboard" />} />
+                  <Route index element={<Navigate to="dashboard" replace />} />
                 </Route>
 
                 {/* Catch-all redirect */}
-                <Route path="*" element={<Navigate to="/merchant/login" />} />
+                <Route path="*" element={<Navigate to="/merchant/login" replace />} />
               </Routes>
             </Suspense>
             <InstallPwaBanner />
