@@ -597,10 +597,101 @@ export default function EditProductPage() {
                     </div>
                 </div>
 
-                {/* Step 1: Basic Info */}
+                {/* Step 1: Product Images */}
+                <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
+                    <div className="products-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
+                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>1. SKU Gallery</h2>
+                        {images.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={handleDownloadAllImages}
+                                disabled={downloadingImages}
+                                className="secondary-btn"
+                                style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", padding: "6px 14px", color: "var(--color-primary)", borderColor: "var(--color-primary)" }}
+                                title="Download all photos for this product"
+                            >
+                                <Download size={14} />
+                                <span>Download All Photos ({images.length})</span>
+                            </button>
+                        )}
+                    </div>
+                    <div className="products-form">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                            {images.map((img, index) => (
+                                <div key={img._id || img.public_id || img.url || index} className="image-preview-card" style={{ position: "relative", width: "100%", paddingBottom: "100%", borderRadius: "var(--radius-md)", border: "1.5px solid var(--color-border)", overflow: "hidden", background: "var(--color-bg)" }}>
+                                    <img src={img.url} alt={`Preview ${index}`} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover" }} />
+                                    
+                                    {/* Cover Badge */}
+                                    {index === 0 ? (
+                                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(16, 185, 129, 0.9)", color: "white", fontSize: "10px", fontWeight: 700, textAlign: "center", padding: "2px 0", letterSpacing: "0.5px" }}>
+                                            MAIN COVER
+                                        </div>
+                                    ) : (
+                                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,0.6)", color: "white", fontSize: "9px", textAlign: "center", padding: "1px 0" }}>
+                                            #{index + 1}
+                                        </div>
+                                    )}
+
+                                    {/* Reorder Buttons */}
+                                    <div style={{ position: "absolute", top: "6px", left: "6px", display: "flex", gap: "3px" }}>
+                                        {index > 0 && (
+                                            <button
+                                                type="button"
+                                                title="Move Left"
+                                                onClick={() => moveImage(index, 'left')}
+                                                style={{ background: "rgba(15, 23, 42, 0.8)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
+                                            >
+                                                <ChevronLeft size={14} />
+                                            </button>
+                                        )}
+                                        {index < images.length - 1 && (
+                                            <button
+                                                type="button"
+                                                title="Move Right"
+                                                onClick={() => moveImage(index, 'right')}
+                                                style={{ background: "rgba(15, 23, 42, 0.8)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
+                                            >
+                                                <ChevronRight size={14} />
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {/* Download Image Button */}
+                                    <button
+                                        type="button"
+                                        title="Download Image"
+                                        onClick={() => handleDownloadSingleImage(img.url, index)}
+                                        style={{ position: "absolute", top: "6px", right: "32px", background: "rgba(16, 185, 129, 0.9)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
+                                    >
+                                        <Download size={13} />
+                                    </button>
+
+                                    {/* Delete Image Button */}
+                                    <button
+                                        type="button"
+                                        title="Delete Image"
+                                        onClick={() => handleRemoveImage(img._id || img.public_id)}
+                                        style={{ position: "absolute", top: "6px", right: "6px", background: "rgba(220, 38, 38, 0.9)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                            {images.length < 5 && (
+                                <label className="image-upload-card" style={{ width: "100%", height: "auto", minHeight: "120px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", border: "2px dashed var(--color-border)", borderRadius: "var(--radius-md)", cursor: "pointer", gap: "8px", background: "var(--color-bg)" }}>
+                                    <Upload size={24} style={{ color: "var(--color-text-secondary)" }} />
+                                    <span style={{ fontSize: "var(--text-xs)", fontWeight: 500 }}>Upload Image</span>
+                                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} style={{ display: "none" }} />
+                                </label>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Step 2: Basic Info */}
                 <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
                     <div className="products-header">
-                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>1. Basic Information</h2>
+                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>2. Basic Information</h2>
                     </div>
                     <div className="products-form">
                         <div className="form-group">
@@ -925,10 +1016,10 @@ export default function EditProductPage() {
                     </div>
                 </div>
 
-                {/* Step 2: SKU Specification Details */}
+                {/* Step 3: SKU Specification Details */}
                 <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
                     <div className="products-header">
-                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>2. SKU Specification & Stock</h2>
+                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>3. SKU Specification & Stock</h2>
                     </div>
                     <div className="products-form">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6" style={{ marginBottom: "var(--space-6)" }}>
@@ -1059,97 +1150,6 @@ export default function EditProductPage() {
                                 <Plus size={16} />
                                 <span>Add Another Size Option</span>
                             </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Step 3: Product Images */}
-                <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
-                    <div className="products-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-                        <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700 }}>3. SKU Gallery</h2>
-                        {images.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={handleDownloadAllImages}
-                                disabled={downloadingImages}
-                                className="secondary-btn"
-                                style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", padding: "6px 14px", color: "var(--color-primary)", borderColor: "var(--color-primary)" }}
-                                title="Download all photos for this product"
-                            >
-                                <Download size={14} />
-                                <span>Download All Photos ({images.length})</span>
-                            </button>
-                        )}
-                    </div>
-                    <div className="products-form">
-                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                            {images.map((img, index) => (
-                                <div key={img._id || img.public_id || img.url || index} className="image-preview-card" style={{ position: "relative", width: "100%", paddingBottom: "100%", borderRadius: "var(--radius-md)", border: "1.5px solid var(--color-border)", overflow: "hidden", background: "var(--color-bg)" }}>
-                                    <img src={img.url} alt={`Preview ${index}`} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover" }} />
-                                    
-                                    {/* Cover Badge */}
-                                    {index === 0 ? (
-                                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(16, 185, 129, 0.9)", color: "white", fontSize: "10px", fontWeight: 700, textAlign: "center", padding: "2px 0", letterSpacing: "0.5px" }}>
-                                            MAIN COVER
-                                        </div>
-                                    ) : (
-                                        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "rgba(0,0,0,0.6)", color: "white", fontSize: "9px", textAlign: "center", padding: "1px 0" }}>
-                                            #{index + 1}
-                                        </div>
-                                    )}
-
-                                    {/* Reorder Buttons */}
-                                    <div style={{ position: "absolute", top: "6px", left: "6px", display: "flex", gap: "3px" }}>
-                                        {index > 0 && (
-                                            <button
-                                                type="button"
-                                                title="Move Left"
-                                                onClick={() => moveImage(index, 'left')}
-                                                style={{ background: "rgba(15, 23, 42, 0.8)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
-                                            >
-                                                <ChevronLeft size={14} />
-                                            </button>
-                                        )}
-                                        {index < images.length - 1 && (
-                                            <button
-                                                type="button"
-                                                title="Move Right"
-                                                onClick={() => moveImage(index, 'right')}
-                                                style={{ background: "rgba(15, 23, 42, 0.8)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
-                                            >
-                                                <ChevronRight size={14} />
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {/* Download Image Button */}
-                                    <button
-                                        type="button"
-                                        title="Download Image"
-                                        onClick={() => handleDownloadSingleImage(img.url, index)}
-                                        style={{ position: "absolute", top: "6px", right: "32px", background: "rgba(16, 185, 129, 0.9)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
-                                    >
-                                        <Download size={13} />
-                                    </button>
-
-                                    {/* Delete Image Button */}
-                                    <button
-                                        type="button"
-                                        title="Delete Image"
-                                        onClick={() => handleRemoveImage(img._id || img.public_id)}
-                                        style={{ position: "absolute", top: "6px", right: "6px", background: "rgba(220, 38, 38, 0.9)", border: "none", color: "white", width: "22px", height: "22px", borderRadius: "4px", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}
-                                    >
-                                        <X size={14} />
-                                    </button>
-                                </div>
-                            ))}
-                            {images.length < 5 && (
-                                <label className="image-upload-card" style={{ width: "100%", height: "auto", minHeight: "120px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", border: "2px dashed var(--color-border)", borderRadius: "var(--radius-md)", cursor: "pointer", gap: "8px", background: "var(--color-bg)" }}>
-                                    <Upload size={24} style={{ color: "var(--color-text-secondary)" }} />
-                                    <span style={{ fontSize: "var(--text-xs)", fontWeight: 500 }}>Upload Image</span>
-                                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} style={{ display: "none" }} />
-                                </label>
-                            )}
                         </div>
                     </div>
                 </div>

@@ -517,7 +517,7 @@ const ProfilePage: React.FC = () => {
       </div>
 
       {/* Tab Content */}
-      <fieldset disabled={activeTab !== "bank"} className="w-full border-0 p-0 m-0 animate-fadeIn">
+      <fieldset disabled={activeTab !== "bank" && activeTab !== "hours"} className="w-full border-0 p-0 m-0 animate-fadeIn">
         {activeTab === "shop" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
