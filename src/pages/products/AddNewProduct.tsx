@@ -2021,17 +2021,197 @@ const AddNewProduct = () => {
           </div>
 
           {/* ============================================================
-              CARD 2: PRODUCT MEDIA, PRICING & INVENTORY
+              CARD 2: SIZING, PRICING & PRODUCT MEDIA
               ============================================================ */}
           <div className="products-card" style={{ marginBottom: "var(--space-6)" }}>
             <div className="products-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700, margin: 0 }}>2. Product Media & Inventory</h2>
-                <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: "2px 0 0" }}>Essential images, pricing, and stock levels.</p>
+                <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 700, margin: 0 }}>2. Sizing, Pricing & Media</h2>
+                <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: "2px 0 0" }}>Sizes, stock levels, pricing, and product images.</p>
               </div>
             </div>
 
             <div className="products-form">
+              {/* Sizes & Stock Levels */}
+              <div className="sizes-stock-section" style={{ marginBottom: "var(--space-6)" }}>
+                <div className="sizes-section-header">
+                  <div className="sizes-section-title">
+                    <span>Sizes & Stock Levels</span>
+                    <span className="sizes-section-subtitle">(Enter available quantities)</span>
+                  </div>
+                  <button type="button" onClick={() => addSize()} className="secondary-btn" style={{ padding: "6px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <Plus size={14} /> Add Size
+                  </button>
+                </div>
+
+                {/* Sizing Mode Segmented Control */}
+                <SizeModeSelector mode={sizeMode} onChange={changeSizeMode} />
+
+                {/* Quick Add Size Chips */}
+                <div className="quick-size-section">
+                  <span className="quick-size-label">Quick add:</span>
+                  <div className="quick-size-scroll">
+                    {(sizeMode === 'numeric'
+                      ? ['24', '38', '40', '42']
+                      : ['XS', 'XXL', '3XL', 'FREE']
+                    ).filter(p => !sizes.some(s => s.size.toUpperCase() === p)).map(preset => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => addSize(preset)}
+                        className="quick-size-pill"
+                        title={`Quick add size ${preset}`}
+                      >
+                        + {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Toggle for Custom Size SKU */}
+                <div className="custom-sku-box">
+                  <label className="custom-sku-label">
+                    <input
+                      type="checkbox"
+                      checked={hasCustomSizeSku}
+                      onChange={(e) => setHasCustomSizeSku(e.target.checked)}
+                      className="custom-sku-checkbox"
+                    />
+                    <div>
+                      <div className="custom-sku-title">Different SKU per size</div>
+                      <div className="custom-sku-desc">Enable if each size has a unique barcode / SKU</div>
+                    </div>
+                  </label>
+                </div>
+
+                {/* Column Headers */}
+                <div className={`sizes-table-header ${hasCustomSizeSku ? 'has-sku' : ''}`}>
+                  <span className="sizes-col-title">Size</span>
+                  <span className="sizes-col-title">Stock</span>
+                  {hasCustomSizeSku && (
+                    <span className="sizes-col-title">Size SKU / Barcode</span>
+                  )}
+                  <span></span>
+                </div>
+
+                {sizes.map((sz, szIdx) => (
+                  <div key={szIdx} className={`size-row ${hasCustomSizeSku ? 'has-sku' : ''}`}>
+                    <SizeField mode={sizeMode} value={sz.size} onChange={(v) => updateSize(szIdx, "size", v)} />
+                    <input
+                      type="number"
+                      step="any"
+                      min={0}
+                      inputMode="numeric"
+                      value={sz.stock}
+                      onChange={e => updateSize(szIdx, "stock", e.target.value)}
+                      placeholder="0"
+                      className="size-stock-input"
+                    />
+                    {hasCustomSizeSku && (
+                      <input
+                        type="text"
+                        className="size-sku-field"
+                        value={sz.merchantSizeCode || ""}
+                        onChange={e => updateSize(szIdx, "merchantSizeCode", e.target.value)}
+                        placeholder="Size SKU / Barcode"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeSize(szIdx)}
+                      className="size-delete-btn"
+                      title="Remove size option"
+                      aria-label={`Remove size ${sz.size || szIdx + 1}`}
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                ))}
+
+                {/* Mobile-friendly Add Size Button at the bottom */}
+                <button
+                  type="button"
+                  onClick={() => addSize()}
+                  className="add-size-option-btn"
+                >
+                  <Plus size={16} />
+                  <span>Add Another Size Option</span>
+                </button>
+              </div>
+
+              {/* Pricing (MRP, Selling Price, Discount) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" style={{ marginBottom: "var(--space-6)" }}>
+                <div className="form-group">
+                  <label>MRP <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Optional)</span></label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    inputMode="decimal"
+                    value={mrp}
+                    onChange={e => handlePriceFieldChange('mrp', e.target.value)}
+                    placeholder="Defaults to Selling Price"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Selling Price <span className="required">*</span></label>
+                  <input
+                    type="number"
+                    step="any"
+                    min="0"
+                    inputMode="decimal"
+                    value={price}
+                    onChange={e => handlePriceFieldChange('price', e.target.value)}
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Discount <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Auto-calculated)</span></label>
+                  <div
+                    style={{
+                      height: '42px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '0 12px',
+                      borderRadius: 'var(--radius-md, 6px)',
+                      border: '1px solid var(--color-border, #e5e7eb)',
+                      backgroundColor: 'var(--color-bg, #f9fafb)',
+                      color: Number(discount) > 0 ? '#16a34a' : 'var(--color-text-secondary, #6b7280)',
+                      fontWeight: 600,
+                      fontSize: '14px',
+                      userSelect: 'none',
+                    }}
+                  >
+                    {Number(discount) > 0 ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            background: '#dcfce7',
+                            color: '#15803d',
+                            padding: '2px 8px',
+                            borderRadius: '4px',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {Math.round(Number(discount))}% OFF
+                        </span>
+                        {Number(mrp) > Number(price) && (
+                          <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>
+                            Save ₹{Math.round((Number(mrp) - Number(price)) * 100) / 100}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span style={{ color: 'var(--color-text-secondary, #9ca3af)', fontSize: '13px', fontWeight: 400 }}>
+                        0% OFF
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               {/* Product Images (Max 4, first is main) * */}
               <div style={{ marginBottom: "var(--space-2)" }}>
                 <label style={{ display: "block", marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
@@ -2171,186 +2351,6 @@ const AddNewProduct = () => {
                   </div>
                 </div>
               )}
-
-              {/* Pricing (MRP, Selling Price, Discount) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div className="form-group">
-                  <label>MRP <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Optional)</span></label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    inputMode="decimal"
-                    value={mrp}
-                    onChange={e => handlePriceFieldChange('mrp', e.target.value)}
-                    placeholder="Defaults to Selling Price"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Selling Price <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    inputMode="decimal"
-                    value={price}
-                    onChange={e => handlePriceFieldChange('price', e.target.value)}
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Discount <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>(Auto-calculated)</span></label>
-                  <div
-                    style={{
-                      height: '42px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      padding: '0 12px',
-                      borderRadius: 'var(--radius-md, 6px)',
-                      border: '1px solid var(--color-border, #e5e7eb)',
-                      backgroundColor: 'var(--color-bg, #f9fafb)',
-                      color: Number(discount) > 0 ? '#16a34a' : 'var(--color-text-secondary, #6b7280)',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      userSelect: 'none',
-                    }}
-                  >
-                    {Number(discount) > 0 ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span
-                          style={{
-                            background: '#dcfce7',
-                            color: '#15803d',
-                            padding: '2px 8px',
-                            borderRadius: '4px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {Math.round(Number(discount))}% OFF
-                        </span>
-                        {Number(mrp) > Number(price) && (
-                          <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: 400 }}>
-                            Save ₹{Math.round((Number(mrp) - Number(price)) * 100) / 100}
-                          </span>
-                        )}
-                      </span>
-                    ) : (
-                      <span style={{ color: 'var(--color-text-secondary, #9ca3af)', fontSize: '13px', fontWeight: 400 }}>
-                        0% OFF
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sizes & Stock Levels */}
-              <div className="sizes-stock-section">
-                <div className="sizes-section-header">
-                  <div className="sizes-section-title">
-                    <span>Sizes & Stock Levels</span>
-                    <span className="sizes-section-subtitle">(Enter available quantities)</span>
-                  </div>
-                  <button type="button" onClick={() => addSize()} className="secondary-btn" style={{ padding: "6px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                    <Plus size={14} /> Add Size
-                  </button>
-                </div>
-
-                {/* Sizing Mode Segmented Control */}
-                <SizeModeSelector mode={sizeMode} onChange={changeSizeMode} />
-
-                {/* Quick Add Size Chips */}
-                <div className="quick-size-section">
-                  <span className="quick-size-label">Quick add:</span>
-                  <div className="quick-size-scroll">
-                    {(sizeMode === 'numeric'
-                      ? ['24', '38', '40', '42']
-                      : ['XS', 'XXL', '3XL', 'FREE']
-                    ).filter(p => !sizes.some(s => s.size.toUpperCase() === p)).map(preset => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => addSize(preset)}
-                        className="quick-size-pill"
-                        title={`Quick add size ${preset}`}
-                      >
-                        + {preset}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Toggle for Custom Size SKU */}
-                <div className="custom-sku-box">
-                  <label className="custom-sku-label">
-                    <input
-                      type="checkbox"
-                      checked={hasCustomSizeSku}
-                      onChange={(e) => setHasCustomSizeSku(e.target.checked)}
-                      className="custom-sku-checkbox"
-                    />
-                    <div>
-                      <div className="custom-sku-title">Different SKU per size</div>
-                      <div className="custom-sku-desc">Enable if each size has a unique barcode / SKU</div>
-                    </div>
-                  </label>
-                </div>
-
-                {/* Column Headers */}
-                <div className={`sizes-table-header ${hasCustomSizeSku ? 'has-sku' : ''}`}>
-                  <span className="sizes-col-title">Size</span>
-                  <span className="sizes-col-title">Stock</span>
-                  {hasCustomSizeSku && (
-                    <span className="sizes-col-title">Size SKU / Barcode</span>
-                  )}
-                  <span></span>
-                </div>
-
-                {sizes.map((sz, szIdx) => (
-                  <div key={szIdx} className={`size-row ${hasCustomSizeSku ? 'has-sku' : ''}`}>
-                    <SizeField mode={sizeMode} value={sz.size} onChange={(v) => updateSize(szIdx, "size", v)} />
-                    <input
-                      type="number"
-                      step="any"
-                      min={0}
-                      inputMode="numeric"
-                      value={sz.stock}
-                      onChange={e => updateSize(szIdx, "stock", e.target.value)}
-                      placeholder="0"
-                      className="size-stock-input"
-                    />
-                    {hasCustomSizeSku && (
-                      <input
-                        type="text"
-                        className="size-sku-field"
-                        value={sz.merchantSizeCode || ""}
-                        onChange={e => updateSize(szIdx, "merchantSizeCode", e.target.value)}
-                        placeholder="Size SKU / Barcode"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeSize(szIdx)}
-                      className="size-delete-btn"
-                      title="Remove size option"
-                      aria-label={`Remove size ${sz.size || szIdx + 1}`}
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                ))}
-
-                {/* Mobile-friendly Add Size Button at the bottom */}
-                <button
-                  type="button"
-                  onClick={() => addSize()}
-                  className="add-size-option-btn"
-                >
-                  <Plus size={16} />
-                  <span>Add Another Size Option</span>
-                </button>
-              </div>
             </div>
 
           </div>

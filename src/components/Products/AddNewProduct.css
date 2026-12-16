@@ -1205,9 +1205,14 @@
     justify-content: center !important;
   }
 
+  .products-page {
+    padding: var(--space-3) 0 0 !important;
+    min-height: auto !important;
+  }
+
   .form-actions-bar {
     padding: 12px 14px !important;
-    margin-bottom: 40px !important;
+    margin-bottom: 0 !important;
   }
 
   .form-actions-bar button {

@@ -55,7 +55,7 @@ export default function AppLayout() {
           style={{
             marginLeft: `${mainMargin}px`,
             background: "var(--color-bg)",
-            paddingBottom: isMobile ? "calc(72px + env(safe-area-inset-bottom, 0px))" : "0",
+            marginBottom: isMobile ? "calc(60px + env(safe-area-inset-bottom, 0px))" : "0",
           }}
         >
           <Outlet context={{ isSidebarOpen, isMobile }} />
