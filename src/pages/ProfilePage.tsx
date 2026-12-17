@@ -44,7 +44,7 @@ const ProfilePage: React.FC = () => {
       open: "10:00",
       close: "21:00",
       daysOpen: [] as string[],
-      autoStatusMode: "manual" as "manual" | "schedule",
+      autoStatusMode: "manual" as "manual" | "schedule" | "location",
       weeklySchedule: {} as Record<string, { isOpen: boolean; open: string; close: string }>,
       configuredBy: null as "merchant" | "admin" | null,
       configuredAt: null as string | null,
@@ -177,7 +177,7 @@ const ProfilePage: React.FC = () => {
             open: data.operatingHours?.open || "10:00",
             close: data.operatingHours?.close || "21:00",
             daysOpen: data.operatingHours?.daysOpen || ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-            autoStatusMode: (data.operatingHours?.autoStatusMode === "schedule" ? "schedule" : "manual") as "manual" | "schedule",
+            autoStatusMode: (["schedule", "location"].includes(data.operatingHours?.autoStatusMode) ? data.operatingHours.autoStatusMode : "manual") as "manual" | "schedule" | "location",
             weeklySchedule: data.operatingHours?.weeklySchedule || {},
             configuredBy: data.operatingHours?.configuredBy || null,
             configuredAt: data.operatingHours?.configuredAt || null,
@@ -756,13 +756,13 @@ const ProfilePage: React.FC = () => {
                     type="button"
                     onClick={() => setForm(prev => ({ ...prev, operatingHours: { ...prev.operatingHours, autoStatusMode: "manual" } }))}
                     className={`p-4 rounded-xl border text-left transition-all ${
-                      form.operatingHours.autoStatusMode !== "schedule"
+                      form.operatingHours.autoStatusMode === "manual"
                         ? "bg-black text-white border-black"
                         : "bg-white text-black border-gray-200 hover:border-black"
                     }`}
                   >
                     <div className="text-sm font-bold">Manual Toggle</div>
-                    <div className={`text-xs mt-1 ${form.operatingHours.autoStatusMode !== "schedule" ? "text-gray-300" : "text-gray-500"}`}>
+                    <div className={`text-xs mt-1 ${form.operatingHours.autoStatusMode === "manual" ? "text-gray-300" : "text-gray-500"}`}>
                       Control Online/Offline yourself from the header switch.
                     </div>
                   </button>
@@ -778,6 +778,20 @@ const ProfilePage: React.FC = () => {
                     <div className="text-sm font-bold">Automatic (Time Schedule)</div>
                     <div className={`text-xs mt-1 ${form.operatingHours.autoStatusMode === "schedule" ? "text-gray-300" : "text-gray-500"}`}>
                       Automatically opens &amp; closes your store on IST schedule.
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm(prev => ({ ...prev, operatingHours: { ...prev.operatingHours, autoStatusMode: "location" } }))}
+                    className={`p-4 rounded-xl border text-left transition-all sm:col-span-2 ${
+                      form.operatingHours.autoStatusMode === "location"
+                        ? "bg-black text-white border-black"
+                        : "bg-white text-black border-gray-200 hover:border-black"
+                    }`}
+                  >
+                    <div className="text-sm font-bold">Automatic (Shop Location)</div>
+                    <div className={`text-xs mt-1 ${form.operatingHours.autoStatusMode === "location" ? "text-gray-300" : "text-gray-500"}`}>
+                      Automatically switch Online when your device is within 250m of your physical shop.
                     </div>
                   </button>
                 </div>
