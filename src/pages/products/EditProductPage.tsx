@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Upload, X, Save, ArrowLeft, ChevronDown, Loader2, Plus, ChevronLeft, ChevronRight, Trash2, Download } from "lucide-react";
-import { getBaseProductById, editProduct, deleteProduct, getAttributes, uploadImage, deleteImage, getCategories, getAllBrands } from "../../api/products";
+import { getBaseProductById, editProduct, deleteProduct, getAttributes, uploadImage, deleteImage, getCategories, getAllBrands, getMerchantTrendingProducts, toggleMerchantTrendingProduct } from "../../api/products";
 import { downloadImageFile, downloadMultipleImages } from "../../utils/imageDownloader";
 import { updateMyWarehouseProduct } from "../../api/warehouseOrder";
 import { calcDiscount, calcPriceFromDiscount } from "../../utils/price";
@@ -91,6 +91,10 @@ export default function EditProductPage() {
     const [attributes, setAttributes] = useState<{ attributeId: string; value: any }[]>([]);
     const [isTriable, setIsTriable] = useState(true);
     const [isActive, setIsActive] = useState(true);
+    const [isMerchantTrending, setIsMerchantTrending] = useState(false);
+    const [initialMerchantTrending, setInitialMerchantTrending] = useState(false);
+    const [isTrendingBlocked, setIsTrendingBlocked] = useState(false);
+    const [trendingQuotaInfo, setTrendingQuotaInfo] = useState<{ usedSlots: number; quota: number } | null>(null);
     const [tagInput, setTagInput] = useState("");
 
     // Category and Brand States
@@ -133,6 +137,21 @@ export default function EditProductPage() {
         getAllBrands()
             .then(res => setBrands(res.brands || res || []))
             .catch(err => console.error("Failed to load brands:", err));
+
+        getMerchantTrendingProducts()
+            .then(res => {
+                setTrendingQuotaInfo({ usedSlots: res.usedSlots, quota: res.quota });
+                if (id && Array.isArray(res.products)) {
+                    const matched = res.products.find((p) => p.styleGroupId === id);
+                    if (matched) {
+                        const trendingVal = Boolean(matched.isMerchantTrending) && !matched.isTrendingBlocked;
+                        setIsMerchantTrending(trendingVal);
+                        setInitialMerchantTrending(trendingVal);
+                        setIsTrendingBlocked(Boolean(matched.isTrendingBlocked));
+                    }
+                }
+            })
+            .catch(() => {});
     }, []);
 
     useEffect(() => {
@@ -383,6 +402,13 @@ export default function EditProductPage() {
                 navigate("/merchant/warehouse-products");
             } else {
                 await editProduct(id!, payload);
+                if (isMerchantTrending !== initialMerchantTrending && !isTrendingBlocked) {
+                    try {
+                        await toggleMerchantTrendingProduct(id!, isMerchantTrending);
+                    } catch (tErr: any) {
+                        alert("Product saved, but Trending update failed: " + (tErr?.response?.data?.message || tErr.message));
+                    }
+                }
                 alert("Product updated successfully!");
                 navigate("/merchant/inventory");
             }
@@ -1066,6 +1092,45 @@ export default function EditProductPage() {
                                     <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: 0 }}>Available for 30-min doorstep trial</p>
                                 </div>
                             </label>
+                            {merchant?.accountType !== 'warehouse' && (
+                                <label
+                                    className="checkbox-group"
+                                    style={{
+                                        cursor: isTrendingBlocked ? "not-allowed" : "pointer",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: "8px",
+                                        opacity: isTrendingBlocked ? 0.6 : 1,
+                                    }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={isMerchantTrending}
+                                        disabled={
+                                            isTrendingBlocked ||
+                                            (!isMerchantTrending &&
+                                                trendingQuotaInfo !== null &&
+                                                trendingQuotaInfo.usedSlots >= trendingQuotaInfo.quota)
+                                        }
+                                        onChange={(e) => setIsMerchantTrending(e.target.checked)}
+                                    />
+                                    <div>
+                                        <span style={{ fontWeight: 600, fontSize: "14px" }}>
+                                            Feature in Trending Now
+                                            {trendingQuotaInfo && (
+                                                <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--color-text-secondary)", marginLeft: "6px" }}>
+                                                    ({trendingQuotaInfo.usedSlots}/{trendingQuotaInfo.quota} slots)
+                                                </span>
+                                            )}
+                                        </span>
+                                        <p style={{ fontSize: "12px", color: "var(--color-text-secondary)", margin: 0 }}>
+                                            {isTrendingBlocked
+                                                ? "Removed from Trending by Admin"
+                                                : "Highlight this SKU in the Trending Now feed"}
+                                        </p>
+                                    </div>
+                                </label>
+                            )}
                         </div>
 
                         <div className="form-group">

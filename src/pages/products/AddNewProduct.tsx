@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronLeft, ChevronRight, Plus, X, Loader2, Search, Upload, Save, ArrowLeft, Link as LinkIcon, Check, Image as ImageIcon, Sparkles, RotateCcw, Camera, Folder
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { getCategories, createProductFull, getAttributes, searchBaseProducts, getBaseProductById, fetchProductsByMerchantId, analyzeProductWithAi } from '../../api/products';
+import { getCategories, createProductFull, getAttributes, searchBaseProducts, getBaseProductById, fetchProductsByMerchantId, analyzeProductWithAi, getMerchantTrendingProducts, toggleMerchantTrendingProduct } from '../../api/products';
 import { addMyWarehouseProductFull } from '../../api/warehouseOrder';
 import axiosInstance from '../../utils/axiosInstance';
 import { ProductTitleInput } from '../../components/Products/ProductTitleInput';
@@ -180,6 +180,15 @@ const AddNewProduct = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [dynamicAttributes, setDynamicAttributes] = useState<DynamicAttribute[]>([]);
   const [tagInput, setTagInput] = useState('');
+  const [isMerchantTrending, setIsMerchantTrending] = useState(false);
+  const [trendingQuotaInfo, setTrendingQuotaInfo] = useState<{ usedSlots: number; quota: number } | null>(null);
+
+  useEffect(() => {
+    if (merchant?.accountType === 'warehouse') return;
+    getMerchantTrendingProducts()
+      .then((res) => setTrendingQuotaInfo({ usedSlots: res.usedSlots, quota: res.quota }))
+      .catch(() => {});
+  }, [merchant?.accountType]);
 
   // Gemini AI Auto-Fill States
   const [analyzingAi, setAnalyzingAi] = useState(false);
@@ -971,7 +980,14 @@ const AddNewProduct = () => {
       if (merchant?.accountType === 'warehouse') {
         await addMyWarehouseProductFull(formData);
       } else {
-        await createProductFull(formData);
+        const createdRes = await createProductFull(formData);
+        if (isMerchantTrending && createdRes?.styleGroupId) {
+          try {
+            await toggleMerchantTrendingProduct(createdRes.styleGroupId, true);
+          } catch (tErr: any) {
+            alert("Product created, but Trending nomination failed: " + (tErr?.response?.data?.message || tErr.message));
+          }
+        }
       }
 
       alert("Product created successfully!");
@@ -2002,6 +2018,53 @@ const AddNewProduct = () => {
                 <label>Description</label>
                 <textarea rows={4} value={description} onChange={e => setDescription(e.target.value)} placeholder="Write high-quality fabric details, specifications, etc." />
               </div>
+
+              {merchant?.accountType !== 'warehouse' && (
+                <div className="form-group" style={{ marginBottom: "var(--space-4)" }}>
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      cursor:
+                        trendingQuotaInfo !== null && trendingQuotaInfo.usedSlots >= trendingQuotaInfo.quota
+                          ? "not-allowed"
+                          : "pointer",
+                      padding: "10px 14px",
+                      borderRadius: "var(--radius-md)",
+                      border: "1px solid var(--color-border)",
+                      background: "var(--color-bg)",
+                      opacity:
+                        trendingQuotaInfo !== null && trendingQuotaInfo.usedSlots >= trendingQuotaInfo.quota
+                          ? 0.65
+                          : 1,
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isMerchantTrending}
+                      disabled={
+                        trendingQuotaInfo !== null && trendingQuotaInfo.usedSlots >= trendingQuotaInfo.quota
+                      }
+                      onChange={(e) => setIsMerchantTrending(e.target.checked)}
+                      style={{ width: "16px", height: "16px", accentColor: "var(--color-primary)" }}
+                    />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: "14px", color: "var(--color-text)" }}>
+                        Feature in Trending Now
+                        {trendingQuotaInfo && (
+                          <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--color-text-secondary)", marginLeft: "6px" }}>
+                            ({trendingQuotaInfo.usedSlots}/{trendingQuotaInfo.quota} slots used)
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>
+                        Highlight this product in the Trending Now feed for nearby shoppers
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              )}
               {/* Search Tags */}
               <div className="form-group">
                 <label>Search Keywords / Tags</label>
