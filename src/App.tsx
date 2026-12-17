@@ -34,6 +34,7 @@ const RevenuePage = lazy(() => import("./pages/Revenue"));
 const EditProductPage = lazy(() => import("./pages/products/EditProductPage"));
 const DashboardPage = lazy(() => import("./pages/Dashboard"));
 const OffersPage = lazy(() => import("./pages/OffersPage"));
+const TrendingProductsPage = lazy(() => import("./pages/products/TrendingProductsPage"));
 const ZipCovers = lazy(() => import("./pages/ZipCovers"));
 const PoliciesPage = lazy(() => import("./pages/PoliciesPage"));
 
@@ -127,6 +128,7 @@ const AppRoot: React.FC = () => {
                   <Route path="profile" element={<ProfilePage />} />
                   <Route path="dashboard" element={<DashboardPage />} />
                   <Route path="offers" element={<OffersPage />} />
+                  <Route path="trending" element={<TrendingProductsPage />} />
                   <Route path="zip-covers" element={<ZipCovers />} />
                   <Route path="policies" element={<PoliciesPage />} />
                   

@@ -71,7 +71,7 @@ export const PwaUpdateHandler: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-xl border border-neutral-700"
+      className="fixed bottom-[calc(72px+env(safe-area-inset-bottom,0px))] md:bottom-4 right-4 z-[1050] flex items-center gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-xl border border-neutral-700"
     >
       <span>New update available</span>
       <button

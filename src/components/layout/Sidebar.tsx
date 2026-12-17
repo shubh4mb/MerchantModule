@@ -13,6 +13,7 @@ import {
   FileText,
   MoreHorizontal,
   X,
+  Flame,
 } from "lucide-react";
 import { useIsWarehouse } from "../../context/AuthContext";
 import { isNavActive } from "../../utils/nav";
@@ -59,6 +60,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle, onLogout }) => {
         { path: "courier-orders", label: "Courier", icon: Truck },
         { path: "warehouse-stock", label: "Warehouse Stock", icon: Warehouse },
         { path: "offers", label: "Offers", icon: Tag },
+        { path: "trending", label: "Trending Now", icon: Flame },
         { path: "zip-covers", label: "Zip Covers", icon: Briefcase },
         { path: "policies", label: "Policies & Terms", icon: FileText },
       ];

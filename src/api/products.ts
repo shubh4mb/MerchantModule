@@ -436,3 +436,38 @@ export const analyzeProductWithAi = async (fileOrFormData: File | FormData | Blo
   return response.data?.data ?? response.data;
 };
 
+export interface TrendingProductItem {
+  styleGroupId: string;
+  name: string;
+  price: number;
+  mrp: number;
+  stock: number;
+  image?: string;
+  productCode?: string;
+  isActive: boolean;
+  isVerified: boolean;
+  isMerchantTrending: boolean;
+  merchantTrendingAt?: string | null;
+  isAdminTrending: boolean;
+  isTrendingBlocked: boolean;
+}
+
+export const getMerchantTrendingProducts = async (): Promise<{
+  quota: number;
+  usedSlots: number;
+  products: TrendingProductItem[];
+}> => {
+  const response = await axiosInstance.get("/merchant/trending");
+  return response.data;
+};
+
+export const toggleMerchantTrendingProduct = async (
+  styleGroupId: string,
+  isTrending: boolean
+): Promise<any> => {
+  const response = await axiosInstance.put(`/merchant/trending/${encodeURIComponent(styleGroupId)}`, {
+    isTrending,
+  });
+  return response.data;
+};
+
